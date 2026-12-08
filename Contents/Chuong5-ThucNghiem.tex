@@ -1,0 +1,47 @@
+\section{Thiết kế thực nghiệm}
+\label{sec:design}
+
+\subsection{Các đường cơ sở}
+Đường cơ sở của mỗi policy là chính policy đó với ảnh gốc ($\alpha=1{,}0$) trên cùng trạng thái khởi tạo. Thiết kế ghép cặp loại bỏ biến thiên do độ khó khác nhau giữa các trạng thái: mỗi trạng thái đóng vai trò đối chứng của chính nó. So sánh giữa hai policy chỉ mang tính mô tả, vì hai policy khác nhau đồng thời về kích thước, số camera, biểu diễn hành động, phần cứng chạy và cách lượng tử hóa (Mục~\ref{subsec:runtime}).
+
+\subsection{Can thiệp tại thời điểm kiểm tra}
+Can thiệp duy nhất là hệ số độ sáng $\alpha=0{,}7$ theo công thức~\eqref{eq:brightness}, áp dụng cho mọi camera mà policy nhận, ở mọi bước của episode. Mức 0{,}7 đủ để thay đổi rõ phân phối cường độ (giá trị lớn nhất giảm khoảng 30\%) nhưng cảnh vẫn nhận ra dễ dàng bằng mắt (Hình~\ref{fig:scene}).
+
+\subsection{Các tổ hợp chính sách và điều kiện}
+Bảng~\ref{tab:design} cho ma trận thí nghiệm.
+\begin{table}[htbp]
+\centering
+\caption{Ma trận thí nghiệm. Mỗi ô là 10 episode (trạng thái 0--9).}
+\label{tab:design}
+\begin{tabular}{lcc}
+\toprule
+Policy & $\alpha=1{,}0$ & $\alpha=0{,}7$ \\
+\midrule
+SmolVLA & 10 & 10 \\
+OpenVLA & 10 & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Thứ tự chạy trong mỗi trạng thái là $\alpha=1{,}0$ trước, $0{,}7$ sau. Vì môi trường được khôi phục hoàn toàn và trạng thái nội bộ của policy được reset trước mỗi episode, về nguyên tắc thứ tự không ảnh hưởng kết quả; nhóm chưa kiểm chứng bằng cách đảo thứ tự.
+
+\subsection{Độ đo đánh giá}
+\begin{itemize}
+  \item \textbf{Tỷ lệ thành công} $\hat p = k/n$ với khoảng tin cậy Wilson 95\%~\cite{wilson1927probable}, phù hợp hơn khoảng Wald khi $n$ nhỏ và $\hat p$ gần 0 hoặc 1.
+  \item \textbf{Bảng kết quả ghép cặp} gồm bốn ô: cả hai thành công, chỉ ảnh gốc thành công ($b$), chỉ ảnh tối thành công ($c$), cả hai thất bại.
+  \item \textbf{Kiểm định McNemar chính xác}~\cite{mcnemar1947note}: dưới giả thuyết không, mỗi cặp bất đồng có xác suất $1/2$ rơi vào $b$ hoặc $c$; giá trị $p$ hai phía là $P(\text{Bin}(b+c,\tfrac12)\text{ cực đoan bằng hoặc hơn quan sát})$. Kiểm định chỉ dùng các cặp bất đồng, phù hợp với thiết kế ghép cặp.
+  \item \textbf{Số bước tới thành công}, chỉ tính trên episode thành công.
+  \item \textbf{Khoảng tin cậy cho hiệu số ghép cặp} $p_{0{,}7}-p_{1{,}0}$: phương pháp 10 của Newcombe~\cite{newcombe1998improved}, ghép hai khoảng Wilson của từng tỷ lệ và hiệu chỉnh theo tương quan $\hat\varphi$ giữa hai lần chạy cùng trạng thái. Với $A$ là số cặp cùng thành công, $D$ cùng thất bại và $N$ số cặp, mã dùng $\hat\varphi=\max(AD-BC-N/2,\,0)/\sqrt{(A+B)(C+D)(A+C)(B+D)}$ khi $AD\ge BC$ ($\hat\varphi=(AD-BC)/\sqrt{\cdot}$ khi $AD<BC$), và $\hat\varphi=0$ khi mẫu số bằng 0.
+  \item \textbf{Chi phí}: thời gian thực của episode, thời gian suy luận trung bình mỗi bước (OpenVLA; gồm tiền xử lý của HF processor và \texttt{predict\_action}), bộ nhớ CUDA đỉnh do PyTorch cấp phát.
+\end{itemize}
+
+\subsection{Cỡ mẫu và lực kiểm định}
+\label{subsec:power}
+Với $n=10$ cặp, McNemar chính xác hai phía chỉ đạt $p<0{,}05$ trong hai trường hợp: $\min(b,c)=0$ và $\max(b,c)\ge6$ (ví dụ $(b,c)=(0,6)$ cho $p=2\cdot0{,}5^6\approx0{,}031$), hoặc $\min(b,c)=1$ và $\max(b,c)\ge8$ ($(1,8)$ cho $p\approx0{,}039$). Vì vậy thí nghiệm chỉ phát hiện được hiệu ứng rất lớn; kết quả ``không có ý nghĩa thống kê'' ở đây \emph{không} có nghĩa là độ sáng không ảnh hưởng.
+
+\subsection{Phạm vi đo thời gian và môi trường chạy}
+\label{subsec:runtime}
+\begin{itemize}
+  \item \textbf{SmolVLA:} Kaggle Notebook, GPU, Python 3.13, LeRobot 0.4.4, chạy ngày 29/11/2026. Notebook \texttt{kaggle-smolvla/vla-notebook.ipynb}; toàn bộ notebook (cài đặt, tải mô hình, 20 episode) chạy trong 1346~giây. Phần output in ra trong notebook không có tên GPU; theo mã hiện tại (chưa xác minh trùng bản đã chạy ngày 29/11/2026), tên GPU được ghi vào \texttt{run.json} trong Output của notebook, nhưng tệp này chưa được tải về; metadata của notebook ghi \texttt{isGpuEnabled: false}, mâu thuẫn với bộ nhớ CUDA đỉnh 1034~MiB đo được. Nhóm chưa giải thích được mâu thuẫn này; bộ nhớ CUDA khác 0 cho thấy policy đã chạy trên GPU.
+  \item \textbf{OpenVLA:} Google Colab, GPU NVIDIA Tesla T4 (khoảng 15~GiB khả dụng), trọng số lượng tử hóa 4-bit bằng \texttt{bitsandbytes}~\cite{dettmers2023qlora} (kiểu FP4 mặc định), phép tính fp16 vì T4 không hỗ trợ bf16. Colab không cấp được GPU mạnh hơn (L4, A100) tại thời điểm chạy nên nhóm dùng GPU được cấp. OpenVLA chạy ngày 08--09/12/2026. Lần chạy thí điểm cho trạng thái~0 (2 episode, cả hai mức sáng) chạy trước, mất khoảng 7~phút; lần chạy chính tiếp tục từ trạng thái~1 nhờ cơ chế resume (khoảng 49~phút). Mọi episode dùng horizon 280 bước theo giao thức LeRobot để hai policy dùng chung; mã đánh giá của OpenVLA dùng 220 bước cho LIBERO-Spatial~\cite{openvla_libero_eval}. Khác biệt này không đổi kết quả: mọi episode thành công kết thúc trước bước 120, nên đều thành công nếu cắt ở 220 bước, và episode thất bại vẫn thất bại. Kim và cộng sự báo cáo lượng tử hóa 4-bit cho tỷ lệ thành công tương đương bf16 trên tập BridgeData~V2~\cite{walke2023bridgedata} của họ~\cite{kim2024openvla}; nhóm không tự kiểm chứng điều này trên LIBERO.
+\end{itemize}
+Thời gian episode gồm cả render mô phỏng, ghi video và suy luận; thời gian tải mô hình không tính. Vì hai policy chạy trên phần cứng khác nhau, so sánh thời gian chỉ mang tính tham khảo.

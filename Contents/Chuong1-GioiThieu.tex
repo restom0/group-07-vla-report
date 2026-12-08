@@ -1,0 +1,30 @@
+\section{Giới thiệu và định nghĩa bài toán}
+\label{sec:intro}
+
+\subsection{Động cơ nghiên cứu}
+Mô hình Vision--Language--Action (VLA) nhận ảnh camera và câu lệnh ngôn ngữ, rồi sinh trực tiếp hành động điều khiển robot~\cite{brohan2023rt2,kim2024openvla}. Khi triển khai ngoài phòng thí nghiệm, điều kiện chiếu sáng thường khác với dữ liệu huấn luyện: đèn yếu, camera phơi sáng thấp hoặc bóng đổ. Một policy chỉ đúng trong điều kiện ánh sáng lúc thu dữ liệu sẽ khó dùng thực tế. Các benchmark VLA phổ biến như LIBERO~\cite{liu2023libero} chủ yếu báo cáo tỷ lệ thành công trong điều kiện render chuẩn, ít báo cáo khi ảnh đầu vào bị thay đổi độ sáng.
+
+Báo cáo này đặt câu hỏi hẹp và kiểm chứng được: \emph{khi giảm đều cường độ điểm ảnh camera còn 70\%, tỷ lệ hoàn thành nhiệm vụ của hai VLA đã fine-tune trên LIBERO-Spatial thay đổi thế nào?} Hai mô hình được chọn đại diện cho hai đầu của phổ kích thước: SmolVLA ($\approx$0{,}45 tỷ tham số, sinh chunk hành động bằng flow matching)~\cite{shukor2025smolvla} và OpenVLA (7 tỷ tham số, token hành động rời rạc, giải mã tự hồi quy)~\cite{kim2024openvla}.
+
+\subsection{Đầu vào, đầu ra, môi trường và điều kiện thành công}
+\begin{itemize}
+  \item \textbf{Môi trường:} mô phỏng LIBERO (MuJoCo/robosuite), bộ LIBERO-Spatial, nhiệm vụ số 0 với câu lệnh \emph{``pick up the black bowl between the plate and the ramekin and place it on the plate''}. Bộ nhiệm vụ cung cấp 50 trạng thái khởi tạo lưu sẵn cho nhiệm vụ này.
+  \item \textbf{Đầu vào policy:} ảnh RGB $256\times256$ từ camera ngoài (agentview) và camera cổ tay, câu lệnh, cùng trạng thái robot 8 chiều (vị trí, hướng dạng trục--góc của end-effector và vị trí 2 ngón gripper). SmolVLA dùng cả hai camera và trạng thái; OpenVLA chỉ dùng camera ngoài, đúng với cấu hình huấn luyện gốc~\cite{kim2024openvla}.
+  \item \textbf{Đầu ra:} vector 7 chiều gồm 6 thành phần dịch chuyển/xoay end-effector và 1 lệnh gripper.
+  \item \textbf{Điều kiện thành công:} hàm \texttt{check\_success()} của LIBERO trả về đúng trong tối đa 280 bước điều khiển (14 giây ở 20~Hz). Episode dừng ngay khi thành công.
+\end{itemize}
+
+\subsection{Câu hỏi nghiên cứu}
+\begin{enumerate}
+  \item[\textbf{RQ1.}] Giảm độ sáng ảnh đầu vào xuống hệ số 0{,}7 có làm thay đổi tỷ lệ thành công của từng policy trên cùng tập trạng thái khởi tạo không?
+  \item[\textbf{RQ2.}] Hai policy có kích thước, cách biểu diễn hành động và số camera khác nhau phản ứng với cùng can thiệp này có khác nhau không?
+  \item[\textbf{RQ3.}] Chi phí suy luận (thời gian mỗi bước, bộ nhớ GPU) của hai policy chênh lệch bao nhiêu khi chạy trên GPU phổ thông?
+\end{enumerate}
+
+\subsection{Phạm vi và đóng góp}
+Nghiên cứu là một \emph{thí nghiệm ghép cặp quy mô nhỏ}: 1 nhiệm vụ, 10 trạng thái khởi tạo, 2 mức độ sáng, 2 policy (tổng 40 episode). Kết quả không đủ để kết luận về độ bền vững chung của VLA; nó cung cấp bằng chứng có kiểm soát và quy trình tái lập để mở rộng. Đóng góp cụ thể:
+\begin{itemize}
+  \item Bộ mã nguồn đánh giá ghép cặp: hai điều kiện độ sáng dùng chung trạng thái mô phỏng, seed, checkpoint và horizon; chỉ khác hệ số nhân điểm ảnh.
+  \item Mở rộng quy trình từ SmolVLA sang OpenVLA, tái hiện bằng PIL các bước tiền xử lý trong mã đánh giá LIBERO của OpenVLA.
+  \item Kết quả định lượng kèm khoảng tin cậy Wilson, kiểm định McNemar chính xác và khoảng tin cậy Newcombe cho hiệu số ghép cặp, cùng phân tích từng trạng thái khởi tạo và chi phí suy luận.
+\end{itemize}

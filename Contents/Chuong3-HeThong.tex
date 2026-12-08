@@ -1,0 +1,55 @@
+\section{Hệ thống đánh giá}
+\label{sec:system}
+
+\subsection{Môi trường mô phỏng và tập hành động}
+Môi trường là \texttt{OffScreenRenderEnv} của LIBERO, render hai camera $256\times256$ bằng backend EGL. Robot là tay Franka Panda điều khiển bằng OSC (operational-space control): mỗi bước nhận vector $a\in\mathbb{R}^7$, sáu thành phần đầu là độ dời và độ xoay end-effector đã chuẩn hóa, thành phần cuối là lệnh gripper ($-1$ mở, $+1$ đóng). Môi trường được cấu hình ở tần số điều khiển 20~Hz, mặc định của robosuite~\cite{zhu2020robosuite}.
+
+\subsection{Khôi phục trạng thái khởi tạo}
+Với mỗi trạng thái $s\in\{0,\dots,9\}$, hàm \texttt{restore} đặt seed của Python, NumPy và môi trường bằng $123+s$, reset môi trường, nạp vector trạng thái MuJoCo đã lưu, rồi thực hiện 10 bước ``đứng yên'' (hành động $[0,0,0,0,0,0,-1]$) để vật thể rơi ổn định. Notebook kiểm tra tính tất định: gọi \texttt{restore} hai lần cho cùng trạng thái phải cho ra ảnh hai camera giống hệt từng điểm ảnh và trạng thái robot sai khác dưới $10^{-6}$. Phép kiểm này chỉ xác nhận trạng thái mô phỏng sau \texttt{restore}, chưa kiểm tính tất định của policy, và mới chạy trên Kaggle.
+
+\subsection{Can thiệp độ sáng}
+Ảnh render được xoay $180^\circ$ để khớp hướng ảnh lúc huấn luyện, sau đó nhân với hệ số $\alpha$:
+\begin{equation}
+  I'_{ijc} = \operatorname{round}\!\left(\alpha \cdot I_{ijc}\right), \qquad \alpha\in\{1{,}0;\ 0{,}7\},
+  \label{eq:brightness}
+\end{equation}
+với $I\in\{0,\dots,255\}^{H\times W\times3}$. Hàm kiểm tra $\alpha\in[0,1]$ và kiểu \texttt{uint8}, không thay đổi ảnh gốc. Với $\alpha=0{,}7$, điểm ảnh 200 trở thành 140; giá trị lớn nhất của camera ngoài ở trạng thái 0 giảm từ 248 xuống 174 (Hình~\ref{fig:scene}). Can thiệp được áp dụng \emph{chỉ ở đầu vào policy}; mô phỏng vật lý và điều kiện thành công không đổi.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\linewidth]{Images/scene_preview_cell5.png}
+  \caption{Trạng thái khởi tạo 0. Hàng trên: camera ngoài (nhãn \texttt{camera1}); hàng dưới: camera cổ tay (\texttt{camera2}). Cột trái: ảnh gốc; cột phải: $\alpha=0{,}7$ (nhãn trong ảnh ghi \texttt{brightness 0.7}).}
+  \label{fig:scene}
+\end{figure}
+
+\subsection{Bộ chuyển đổi cho SmolVLA}
+Mỗi bước, hai ảnh đã giảm sáng được chuẩn hóa về $[0,1]$, ghép với trạng thái robot 8 chiều và câu lệnh thành batch; bộ tiền xử lý và hậu xử lý của LeRobot~0.4.4~\cite{cadene2024lerobot} chuẩn hóa và giải chuẩn hóa hành động. SmolVLA dự đoán một chunk và đưa vào hàng đợi; \texttt{select\_action} trả từng hành động trong hàng đợi và chỉ gọi lại mô hình khi hàng đợi rỗng. Hàng đợi được reset ở đầu mỗi episode.
+
+\subsection{Bộ chuyển đổi cho OpenVLA}
+Bộ chuyển đổi tái hiện bằng PIL các bước tiền xử lý trong mã đánh giá LIBERO của OpenVLA~\cite{kim2024openvla} (mã gốc dùng phép biến đổi TensorFlow):
+\begin{enumerate}
+  \item Lấy ảnh camera ngoài, xoay $180^\circ$, áp dụng công thức~\eqref{eq:brightness}.
+  \item Mã hóa rồi giải mã JPEG (chất lượng 95) để khớp nén ảnh trong dữ liệu RLDS, đổi kích thước về $224\times224$ bằng Lanczos.
+  \item Cắt tâm vùng có diện tích 90\% rồi đổi lại về $224\times224$, vì checkpoint được huấn luyện với cắt ngẫu nhiên.
+  \item Gọi \texttt{predict\_action} với \texttt{unnorm\_key="libero\_spatial"}, giải mã tham lam (\texttt{do\_sample=False}), trên prompt \texttt{"In: What action should the robot take to \{lệnh\}?\textbackslash nOut:"}.
+  \item Hậu xử lý gripper: ánh xạ $[0,1]\to[-1,1]$, lấy dấu, rồi đảo dấu vì quy ước của OpenVLA ($+1$ là mở) ngược với LIBERO.
+\end{enumerate}
+OpenVLA sinh một hành động mỗi lần suy luận, nên số lần gọi mô hình bằng số bước của episode.
+
+\subsection{Cơ chế bảo vệ và quy tắc dừng}
+Mỗi hành động phải có đúng 7 phần tử hữu hạn, nếu không chương trình dừng với lỗi. Episode kết thúc khi (i) \texttt{check\_success()} đúng, (ii) môi trường báo \texttt{done}, hoặc (iii) đạt 280 bước. Kết quả từng episode được ghi nguyên tử vào CSV (ghi tệp tạm rồi đổi tên); khóa tệp ngăn hai tiến trình ghi cùng thư mục; tệp \texttt{run.json} lưu cấu hình và phiên bản thư viện, và chương trình từ chối tiếp tục nếu cấu hình thay đổi.
+
+\subsection{Luồng xử lý một episode}
+\begin{algorithm}[htbp]
+\caption{Một episode ghép cặp cho trạng thái $s$ và hệ số $\alpha$}
+\KwIn{policy $\pi$, trạng thái $s$, hệ số $\alpha$, seed $123+s$}
+$o \leftarrow$ \texttt{restore}$(s)$; reset trạng thái nội bộ của $\pi$\;
+\For{$t = 1$ \KwTo $280$}{
+  $\tilde{o} \leftarrow$ ảnh của $o$ nhân $\alpha$ (công thức~\eqref{eq:brightness})\;
+  ghi khung hình $\tilde{o}$ vào video\;
+  $a_t \leftarrow \pi(\tilde{o}, \ell)$\;
+  $o \leftarrow$ \texttt{env.step}$(a_t)$\;
+  \lIf{\texttt{check\_success()} \textbf{or} \texttt{done}}{\textbf{break}}
+}
+\KwOut{success, số bước $t$, thời gian, bộ nhớ đỉnh}
+\end{algorithm}

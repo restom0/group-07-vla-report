@@ -1,0 +1,195 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+
+\usepackage{etoolbox}
+\usepackage{mathptmx}
+\usepackage{a4wide,amssymb,epsfig,latexsym,array,hhline,fancyhdr}
+% (tắt để giảm thời gian compile) \usepackage[normalem]{ulem}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=ieee,language=english,autolang=none]{biblatex}
+\DeclareQuoteAlias{english}{vietnamese}
+\DeclareLanguageMapping{vietnamese}{english}
+\addbibresource{Reference.bib}
+% (tắt để giảm thời gian compile) \usepackage[makeroom]{cancel}
+\usepackage{amsmath}
+\usepackage{amsthm}
+% (tắt để giảm thời gian compile) \usepackage{multicol,longtable,amscd}
+% (tắt để giảm thời gian compile) \usepackage{diagbox}
+\usepackage{booktabs}
+\usepackage{alltt}
+% (tắt để giảm thời gian compile) \usepackage[framemethod=tikz]{mdframed}
+\usepackage{caption,subcaption}
+\usepackage{lastpage}
+\usepackage[lined,boxed,commentsnumbered]{algorithm2e}
+\usepackage{enumerate}
+\usepackage{color}
+\usepackage{graphicx}
+% (tắt để giảm thời gian compile) \usepackage{tabularx}
+\usepackage{multirow}
+% (tắt để giảm thời gian compile) \usepackage{rotating}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{tikz}
+\usepackage{pdflscape}
+% (tắt để giảm thời gian compile) \usepackage{pdfpages}
+\usetikzlibrary{calc}
+
+\usepackage[unicode]{hyperref}
+\hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
+% (tắt để giảm thời gian compile) \usepackage{listings}
+\usepackage{placeins}
+\usepackage{float}
+
+\newtheorem{theorem}{{\bf Định lý}}
+\newtheorem{property}{{\bf Tính chất}}
+\newtheorem{proposition}{{\bf Mệnh đề}}
+\newtheorem{corollary}[proposition]{{\bf Hệ quả}}
+\newtheorem{lemma}[proposition]{{\bf Bổ đề}}
+\theoremstyle{definition}
+\newtheorem{exer}{Bài toán}
+
+\addtocontents{toc}{\protect\thispagestyle{empty}}
+\addtocontents{lof}{\protect\thispagestyle{empty}}
+\addtocontents{lot}{\protect\thispagestyle{empty}}
+
+\def\thesislayout{
+	\geometry{a4paper, left=30mm, right=20mm, top=22mm, bottom=20mm}
+}
+\thesislayout
+
+% \lstset{
+% language=Python,
+% basicstyle=\footnotesize\ttfamily,
+% numbers=left,
+% numberstyle=\ttfamily\footnotesize,
+% numbersep=5pt,
+% showstringspaces=false,
+% frame=single,
+% tabsize=2,
+% captionpos=b,
+% breaklines=true,
+% title=\lstname
+% }
+
+\setlength{\headheight}{40pt}
+\pagestyle{fancy}
+\fancyhead{}
+\renewcommand{\footruleskip}{1mm}
+\fancyhead[L]{
+ \begin{tabular}{rl}
+    \begin{picture}(25,15)(0,0)
+    \put(0,-8){\includegraphics[width=10mm, height=10mm]{Images/hcmut.png}}
+   \end{picture}&
+	\begin{tabular}{l}
+		\textbf{Trường Đại học Bách khoa - ĐHQG-HCM} \\
+		\textbf{Khoa Khoa học và Kỹ thuật Máy tính}
+	\end{tabular}
+ \end{tabular}
+}
+\fancyfoot{}
+\fancyfoot[L]{\scriptsize Điều hướng thị giác theo chỉ dẫn ngôn ngữ}
+\fancyfoot[R]{\scriptsize Trang {\thepage}/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{3}
+
+\sloppy
+\captionsetup[figure]{labelfont={small,bf},textfont={small,it},belowskip=-1pt,aboveskip=-9pt}
+\captionsetup[table]{labelfont={small,bf},textfont={small,it},belowskip=-1pt,aboveskip=7pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+\addto\captionsvietnamese{%
+  \renewcommand{\appendixname}{Phụ lục}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+  \renewcommand{\contentsname}{Mục lục}%
+  \renewcommand{\listfigurename}{Danh sách hình vẽ}%
+  \renewcommand{\listtablename}{Danh sách bảng}%
+  \renewcommand{\abstractname}{Tóm tắt}%
+}
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%% TRANG BÌA %%%%%%%%%%%%%%%%%
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width = 4pt] ($(current page.north west) + (0.4in,-0.5in)$) rectangle ($(current page.south east) + (-0.4in,0.5in)$);
+  \draw[line width=1.5pt] ($ (current page.north west) + (0.45in,-0.55in) $) rectangle ($ (current page.south east) + (-0.45in,0.55in) $);
+\end{tikzpicture}
+
+\begin{center}
+\large \textbf{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH} \\
+\vspace{0.2cm}
+\large \textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA} \\
+\vspace{0.2cm}
+\large \textbf{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}
+\end{center}
+
+\vspace{0.3cm}
+\begin{center}
+\includegraphics[width=4cm]{Images/hcmut.png}
+\end{center}
+
+\begin{center}
+{\Large \textbf{BÁO CÁO MINI-PROJECT}}\\[1cm]
+{\LARGE \textbf{ĐỘ BỀN CỦA MÔ HÌNH VISION--LANGUAGE--ACTION KHI CAMERA TỐI ĐI}}\\[0.8cm]
+{\large MÔN HỌC: NHỮNG XU HƯỚNG MỚI TRONG LĨNH VỰC CÔNG NGHỆ THÔNG TIN}
+\end{center}
+
+\vspace{1cm}
+\begin{center}
+\begin{tabular}{ll}
+\textbf{\large GIẢNG VIÊN HƯỚNG DẪN:} & {\large Thoại Nam} \\[0.4cm]
+\textbf{\large THÀNH VIÊN:} & {\large Thái Ngọc Rạng -- 2570785} \\
+ & {\large Nguyễn Nhật Thanh -- 2570316} \\
+ & {\large Nguyễn Tất Kiên -- 2311735} \\
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+{\large TP. HỒ CHÍ MINH, THÁNG 12/2026}
+\end{center}
+\end{titlepage}
+
+\newpage
+\onehalfspacing
+
+\input{Contents/TomTat}
+\newpage
+\tableofcontents
+\newpage
+% \listoffigures
+% \newpage
+% \listoftables
+% \newpage
+\setcounter{page}{1}
+
+%%%%%%%%%%%%%%%%% NỘI DUNG %%%%%%%%%%%%%%%%%
+\input{Contents/Chuong1-GioiThieu}
+\newpage
+\input{Contents/Chuong2-NenTang}
+\newpage
+\input{Contents/Chuong3-HeThong}
+\newpage
+\input{Contents/Chuong4-DuLieu}
+\newpage
+\input{Contents/Chuong5-ThucNghiem}
+\newpage
+\input{Contents/Chuong6-KetQua}
+\newpage
+\input{Contents/Chuong7-KetLuan}
+\newpage
+
+%%%%%%%%%%%%%%%%% PHẦN CUỐI %%%%%%%%%%%%%%%%%
+\printbibliography[heading=bibintoc,title={Tài liệu tham khảo}]
+\newpage
+\input{Contents/PhuLuc}
+
+\end{document}
