@@ -12,8 +12,8 @@ Bảng~\ref{tab:config} tóm tắt cấu hình chung của hai lần chạy.
 \toprule
 Tham số & Giá trị \\
 \midrule
-Bộ nhiệm vụ & LIBERO-Spatial, nhiệm vụ 0 \\
-Trạng thái khởi tạo & 0--9 (trong 50 trạng thái lưu sẵn) \\
+Bộ task & LIBERO-Spatial, task 0 \\
+Initial state & 0--9 (trong 50 trạng thái lưu sẵn) \\
 Seed & $123 + s$ với $s$ là chỉ số trạng thái \\
 Bước ổn định & 10 bước hành động rỗng trước episode \\
 Giới hạn & 280 bước điều khiển (14~giây ở 20~Hz) \\
@@ -33,17 +33,16 @@ python scripts/analyze_results.py \
   results/smolvla_kaggle/episodes_success.csv \
   OUT/episodes.csv OUT/analysis
 \end{verbatim}
-SmolVLA được chạy bằng notebook \texttt{kaggle-smolvla/vla-notebook.ipynb} trên Kaggle (bật GPU, chạy lần lượt mọi cell). Lệnh chạy OpenVLA có thể tiếp tục sau khi bị ngắt: cặp (trạng thái, $\alpha$) nào đã có dòng trong \texttt{episodes.csv} và video tương ứng thì được bỏ qua. Tệp \texttt{run.json} lưu checkpoint, mức lượng tử hóa, tên GPU và phiên bản thư viện; chương trình từ chối ghi tiếp nếu cấu hình khác lần chạy trước.
+SmolVLA được chạy bằng notebook \texttt{kaggle-smolvla/vla-notebook.ipynb} trên Kaggle (bật GPU, chạy lần lượt mọi cell). Lệnh chạy OpenVLA có thể tiếp tục sau khi bị ngắt: cặp (trạng thái, $\alpha$) nào đã có dòng trong \texttt{episodes.csv} và video tương ứng thì được bỏ qua. Tệp \texttt{run.json} lưu checkpoint, mức quantization, tên GPU và phiên bản thư viện; chương trình từ chối ghi tiếp nếu cấu hình khác lần chạy trước.
 
 Hai sự cố môi trường được ghi lại để người tái chạy tránh: (i) \texttt{tokenizers}~0.19.1 mà OpenVLA yêu cầu không có bản dựng sẵn cho Python~3.13 của Colab, nên nhóm tạo môi trường ảo Python~3.11 riêng; (ii) \texttt{bitsandbytes} nhập \texttt{triton}, vốn cần \texttt{setuptools} trong môi trường ảo.
 
 \subsection{Ca kiểm thử và vết episode}
 \label{app:trace}
-Mỗi episode lưu một video ghép ảnh hai camera sau khi giảm sáng, trước bước tiền xử lý riêng của policy (với OpenVLA, video có thêm camera cổ tay dù policy không dùng), và một dòng trong \texttt{episodes.csv} gồm: trạng thái, $\alpha$, thành công, số bước, thời gian, thời gian suy luận mỗi bước, bộ nhớ đỉnh. Bảng~\ref{tab:perstate} ở Mục~\ref{sec:results} là vết rút gọn của toàn bộ 40 episode.
+Mỗi episode lưu một video ghép ảnh hai camera sau khi giảm sáng, trước bước preprocessing riêng của policy (với OpenVLA, video có thêm wrist camera dù policy không dùng), và một dòng trong \texttt{episodes.csv} gồm: trạng thái, $\alpha$, thành công, số bước, thời gian, thời gian inference mỗi bước, peak memory. Bảng~\ref{tab:perstate} ở Mục~\ref{sec:results} là vết rút gọn của toàn bộ 40 episode.
 
-\subsection{Thành viên, repository và video}
+\subsection{Repository và video}
 \begin{itemize}
-  \item Thái Ngọc Rạng (2570785), Nguyễn Nhật Thanh (2570316), Nguyễn Tất Kiên (2311735).
   \item Mã nguồn: thư mục \texttt{brightness-experiment} của nhóm (nộp kèm báo cáo).
   \item Số liệu: \texttt{results/openvla\_colab/episodes.csv} (chép từ terminal Colab) và \texttt{results/smolvla\_kaggle/episodes\_success.csv} (trích từ output notebook). Bản gốc \texttt{episodes.csv}, \texttt{run.json} và 20 video OpenVLA nằm trong thư mục \texttt{vla-brightness/openvla\_results} trên Google Drive của nhóm: \url{https://drive.google.com/drive/folders/1ASM2PKQIrxIpDSNUaQXtIyMuhcZYKZrJ}.
 \end{itemize}

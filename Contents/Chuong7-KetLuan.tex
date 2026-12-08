@@ -3,29 +3,28 @@
 
 \subsection{Hạn chế}
 \begin{itemize}
-  \item \textbf{Cỡ mẫu nhỏ.} Mỗi điều kiện chỉ có 10 trạng thái của \emph{một} nhiệm vụ. Khoảng tin cậy rộng và kiểm định McNemar chỉ phát hiện được hiệu ứng rất lớn, nên kết quả không chứng minh hai policy bền vững với độ tối nói chung.
+  \item \textbf{Cỡ mẫu nhỏ.} Mỗi điều kiện chỉ có 10 trạng thái của \emph{một} task. Confidence interval rộng và McNemar test chỉ phát hiện được hiệu ứng rất lớn, nên kết quả không chứng minh hai policy bền vững với độ tối nói chung.
   \item \textbf{Một mức can thiệp.} Chỉ thử $\alpha=0{,}7$. Chưa biết ở mức tối hơn (0{,}5; 0{,}3) hay khi đổi màu ánh sáng, policy có suy giảm hay không.
-  \item \textbf{Can thiệp tổng hợp.} Độ sáng được giảm bằng phép nhân lên ảnh đã render, không phải đổi nguồn sáng trong mô phỏng. Ảnh không có bóng đổ mới, nhiễu cảm biến hay thay đổi cân bằng trắng như khi camera thật thiếu sáng.
-  \item \textbf{Hai policy không so sánh trực tiếp được.} Hai policy khác nhau về kích thước, số camera, cách biểu diễn hành động, phần cứng chạy (Kaggle và Colab~T4) và độ chính xác số (OpenVLA chạy 4-bit). Lượng tử hóa 4-bit có thể làm OpenVLA kém hơn bản bf16; nhóm chưa tự kiểm chứng trên LIBERO.
+  \item \textbf{Can thiệp tổng hợp.} Độ sáng được giảm bằng phép nhân lên ảnh đã render, không phải đổi light source trong mô phỏng. Ảnh không có bóng đổ mới, sensor noise hay thay đổi white balance như khi camera thật thiếu sáng.
+  \item \textbf{Hai policy không so sánh trực tiếp được.} Hai policy khác nhau về kích thước, số camera, cách biểu diễn hành động, phần cứng chạy (Kaggle và Colab~T4) và numerical precision (OpenVLA chạy 4-bit). Quantization 4-bit có thể làm OpenVLA kém hơn bản bf16; nhóm chưa tự kiểm chứng trên LIBERO.
   \item \textbf{Chưa đo biến thiên giữa các lần chạy.} Mỗi cặp (trạng thái, $\alpha$) chỉ chạy một lần với một seed. Chưa có lần chạy lặp ở cùng điều kiện, nên chưa biết bao nhiêu kết quả tự lật do nhiễu; 2 trạng thái chỉ thành công ở ảnh tối của mỗi policy có thể là nhiễu.
-  \item \textbf{Kiểm tra pipeline còn thô.} SmolVLA đạt 7/10 ở ảnh gốc, thấp hơn mức 90\% công bố trên toàn bộ LIBERO-Spatial; chưa loại trừ sai lệch trong bộ chuyển đổi SmolVLA.
+  \item \textbf{Kiểm tra pipeline còn thô.} SmolVLA đạt 7/10 ở ảnh gốc, thấp hơn mức 90\% công bố trên toàn bộ LIBERO-Spatial; chưa loại trừ sai lệch trong adapter SmolVLA.
   \item \textbf{Tái lập chưa đầy đủ.} Revision checkpoint OpenVLA và phiên bản gói mô phỏng không được ghim; số liệu OpenVLA được chép từ terminal; \texttt{run.json} và \texttt{episodes.csv} của lần chạy Kaggle (theo mã hiện tại chứa tên GPU, số bước, thời gian mọi episode SmolVLA) chưa được tải về từ Output của notebook.
-  \item \textbf{Chưa dùng checkpoint của nhóm.} Thí nghiệm dùng checkpoint OpenVLA công khai; checkpoint do thành viên nhóm fine-tune chưa được đánh giá.
   \item \textbf{Chưa phân loại lỗi.} Các video thất bại chưa được gán nhãn theo loại lỗi.
 \end{itemize}
 
 \subsection{Kết luận}
-Nhóm đã xây dựng một quy trình đánh giá ghép cặp, có thể tiếp tục sau khi bị ngắt, cho hai VLA công khai trên LIBERO-Spatial dưới can thiệp giảm độ sáng camera. Trên 10 trạng thái khởi tạo, giảm độ sáng xuống 70\% không làm giảm tỷ lệ thành công của SmolVLA (7/10 $\to$ 9/10) hay OpenVLA (8/10 $\to$ 10/10). Không trạng thái nào chuyển từ thành công sang thất bại. Khác biệt không có ý nghĩa thống kê ($p=0{,}5$ cho cả hai). Kết luận đúng mức là: ở mức sáng này và trên nhiệm vụ này, nhóm không phát hiện suy giảm. Về chi phí, OpenVLA 4-bit trên T4 cần khoảng 0{,}87~giây suy luận mỗi bước và 4{,}7~GiB bộ nhớ GPU; ước lượng thô cho thấy OpenVLA chậm hơn SmolVLA khoảng 4 lần (thời gian thực mỗi bước) và tốn bộ nhớ hơn khoảng 4{,}7 lần, trên hai phần cứng khác nhau.
+Nhóm đã xây dựng một quy trình paired evaluation, có thể tiếp tục sau khi bị ngắt, cho hai VLA công khai trên LIBERO-Spatial dưới can thiệp giảm độ sáng camera. Trên 10 initial state, giảm độ sáng xuống 70\% không làm giảm success rate của SmolVLA (7/10 $\to$ 9/10) hay OpenVLA (8/10 $\to$ 10/10). Không trạng thái nào chuyển từ thành công sang thất bại. Khác biệt không có ý nghĩa thống kê ($p=0{,}5$ cho cả hai). Kết luận đúng mức là: ở mức sáng này và trên task này, nhóm không phát hiện suy giảm. Về chi phí, OpenVLA 4-bit trên T4 cần khoảng 0{,}87~giây inference mỗi bước và 4{,}7~GiB bộ nhớ GPU; ước lượng thô cho thấy OpenVLA chậm hơn SmolVLA khoảng 4 lần (wall-clock time mỗi bước) và tốn bộ nhớ hơn khoảng 4{,}7 lần, trên hai phần cứng khác nhau.
 
 \subsection{Hướng phát triển}
 \begin{itemize}
   \item Chạy lặp mỗi điều kiện với nhiều seed (gồm lần chạy A/A ở $\alpha=1{,}0$) để ước lượng tỷ lệ kết quả tự lật.
-  \item Tăng cỡ mẫu lên 50 trạng thái và 10 nhiệm vụ của LIBERO-Spatial để thu hẹp khoảng tin cậy.
+  \item Tăng cỡ mẫu lên 50 trạng thái và 10 task của LIBERO-Spatial để thu hẹp confidence interval.
   \item Quét nhiều mức sáng ($\alpha \in \{1{,}0;\,0{,}7;\,0{,}5;\,0{,}3\}$) để tìm ngưỡng bắt đầu suy giảm.
-  \item Thay can thiệp hậu kỳ bằng thay đổi nguồn sáng trong MuJoCo, và thêm nhiễu cảm biến.
-  \item Chạy OpenVLA ở bf16 trên GPU có đủ bộ nhớ để tách ảnh hưởng của lượng tử hóa.
+  \item Thay can thiệp hậu kỳ bằng thay đổi light source trong MuJoCo, và thêm sensor noise.
+  \item Chạy OpenVLA ở bf16 trên GPU có đủ bộ nhớ để tách ảnh hưởng của quantization.
   \item Gán nhãn loại lỗi cho từng video thất bại.
 \end{itemize}
 
 \subsection{Mở rộng với VLA tiền huấn luyện}
-Mã nguồn tách phần policy khỏi giao thức đánh giá: chỉ cần viết hàm tiền xử lý ảnh, hàm gọi mô hình và hàm hậu xử lý hành động. Checkpoint OpenVLA nhận qua biến môi trường \texttt{OPENVLA\_MODEL}, nên checkpoint do nhóm fine-tune có thể đánh giá bằng cùng lệnh và cùng tập trạng thái. Các VLA khác như OpenVLA-OFT~\cite{kim2025oft} hay $\pi_0$~\cite{black2024pi0} có thể thêm theo cùng cách nếu có checkpoint fine-tune cho LIBERO.
+Mã nguồn tách phần policy khỏi giao thức đánh giá: chỉ cần viết hàm preprocessing ảnh, hàm gọi mô hình và hàm postprocessing action. Checkpoint OpenVLA nhận qua biến môi trường \texttt{OPENVLA\_MODEL}, nên một checkpoint OpenVLA fine-tune khác có thể đánh giá bằng cùng lệnh và cùng tập trạng thái. Các VLA khác như OpenVLA-OFT~\cite{kim2025oft} hay $\pi_0$~\cite{black2024pi0} có thể thêm theo cùng cách nếu có checkpoint fine-tune cho LIBERO.

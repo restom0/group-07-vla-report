@@ -1,13 +1,13 @@
 \section{Kiến thức nền tảng và các nghiên cứu liên quan}
 \label{sec:background}
 
-\subsection{Mô hình VLA trong học robot và học bắt chước hành vi}
-VLA học một policy $\pi_\theta(a_t \mid o_t, \ell)$ ánh xạ quan sát $o_t$ (ảnh, trạng thái robot) và câu lệnh $\ell$ sang hành động $a_t$. Hầu hết VLA hiện nay được huấn luyện bằng học bắt chước (behavior cloning) trên quỹ đạo do người điều khiển thu thập: cực tiểu hóa sai khác giữa hành động dự đoán và hành động chuyên gia. Vì policy chỉ thấy phân phối quan sát của dữ liệu huấn luyện, một thay đổi nhỏ trên ảnh lúc kiểm tra có thể đẩy policy ra ngoài phân phối và sai số tích lũy theo thời gian trong vòng điều khiển kín~\cite{ross2011dagger}.
+\subsection{Mô hình VLA trong học robot và imitation learning}
+VLA học một policy $\pi_\theta(a_t \mid o_t, \ell)$ ánh xạ quan sát $o_t$ (ảnh, robot state) và câu lệnh $\ell$ sang hành động $a_t$. Hầu hết VLA hiện nay được huấn luyện bằng behavior cloning trên trajectory do người điều khiển thu thập: cực tiểu hóa sai khác giữa hành động dự đoán và hành động chuyên gia. Vì policy chỉ thấy phân phối quan sát của dữ liệu huấn luyện, một thay đổi nhỏ trên ảnh lúc kiểm tra có thể đẩy policy ra ngoài phân phối và sai số tích lũy theo thời gian trong vòng điều khiển kín~\cite{ross2011dagger}.
 
 \subsection{Liên hệ với RT-2 và OpenVLA}
-RT-2~\cite{brohan2023rt2} cho thấy có thể biểu diễn hành động thành token văn bản và đồng huấn luyện một mô hình thị giác--ngôn ngữ lớn với dữ liệu robot. OpenVLA~\cite{kim2024openvla} là phiên bản mã nguồn mở 7B tham số: bộ mã hóa ảnh ghép DINOv2~\cite{oquab2023dinov2} và SigLIP~\cite{zhai2023siglip}, mô hình ngôn ngữ Llama~2~\cite{touvron2023llama2}, huấn luyện trên khoảng 970 nghìn quỹ đạo của Open X-Embodiment~\cite{oxe2024}. Mỗi chiều hành động được chia đều thành 256 bin và ánh xạ vào 256 token ít dùng của bộ từ vựng; hành động 7 chiều được sinh tự hồi quy từng token. Nhóm tác giả cung cấp checkpoint fine-tune riêng cho từng bộ LIBERO, trong đó có \texttt{openvla-7b-finetuned-libero-spatial}; checkpoint này được huấn luyện với augmentation cắt ảnh ngẫu nhiên nên khi đánh giá phải cắt tâm 90\% diện tích.
+RT-2~\cite{brohan2023rt2} cho thấy có thể biểu diễn hành động thành token văn bản và đồng huấn luyện một mô hình thị giác--ngôn ngữ lớn với dữ liệu robot. OpenVLA~\cite{kim2024openvla} là phiên bản mã nguồn mở 7B tham số: image encoder ghép DINOv2~\cite{oquab2023dinov2} và SigLIP~\cite{zhai2023siglip}, mô hình ngôn ngữ Llama~2~\cite{touvron2023llama2}, huấn luyện trên khoảng 970 nghìn trajectory của Open X-Embodiment~\cite{oxe2024}. Mỗi chiều hành động được chia đều thành 256 bin và ánh xạ vào 256 token ít dùng của bộ từ vựng; hành động 7 chiều được sinh tự hồi quy từng token. Nhóm tác giả cung cấp checkpoint fine-tune riêng cho từng bộ LIBERO, trong đó có \texttt{openvla-7b-finetuned-libero-spatial}; checkpoint này được huấn luyện với augmentation cắt ảnh ngẫu nhiên nên khi đánh giá phải cắt tâm 90\% diện tích.
 
-SmolVLA~\cite{shukor2025smolvla} theo hướng ngược lại: backbone SmolVLM2~\cite{marafioti2025smolvlm} rút gọn còn 16 lớp, một ``action expert'' sinh chunk 50 hành động liên tục bằng flow matching~\cite{lipman2023flow}, nhận nhiều camera và trạng thái robot. Tổng kích thước khoảng 0{,}45 tỷ tham số, chạy được trên GPU phổ thông. Checkpoint \texttt{lerobot/smolvla\_libero} được fine-tune trên cả bốn bộ LIBERO. Bảng~\ref{tab:policies} tóm tắt khác biệt cấu hình của hai policy.
+SmolVLA~\cite{shukor2025smolvla} theo hướng ngược lại: backbone SmolVLM2~\cite{marafioti2025smolvlm} rút gọn còn 16 lớp, một ``action expert'' sinh chunk 50 hành động liên tục bằng flow matching~\cite{lipman2023flow}, nhận nhiều camera và robot state. Tổng kích thước khoảng 0{,}45 tỷ tham số, chạy được trên GPU phổ thông. Checkpoint \texttt{lerobot/smolvla\_libero} được fine-tune trên cả bốn bộ LIBERO. Bảng~\ref{tab:policies} tóm tắt khác biệt cấu hình của hai policy.
 
 \begin{table}[htbp]
 \centering
@@ -19,18 +19,18 @@ SmolVLA~\cite{shukor2025smolvla} theo hướng ngược lại: backbone SmolVLM2
  & SmolVLA & OpenVLA \\
 \midrule
 Số tham số & $\approx$0{,}45 tỷ & $\approx$7 tỷ \\
-Camera đầu vào & ngoài + cổ tay & chỉ camera ngoài \\
-Trạng thái robot & có (8 chiều, gồm 2 ngón gripper) & không \\
+Camera đầu vào & ngoài + cổ tay & chỉ third-person camera \\
+Robot state & có (8 chiều, gồm 2 ngón gripper) & không \\
 Biểu diễn hành động & liên tục, chunk & 256 bin rời rạc / chiều \\
 Cơ chế sinh & flow matching & tự hồi quy \\
-Hành động / lần suy luận & nhiều (hàng đợi chunk) & 1 \\
+Hành động / lần inference & nhiều (queue chunk) & 1 \\
 Checkpoint & \texttt{lerobot/smolvla\_libero} & \texttt{openvla-7b-finetuned-libero-spatial} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\subsection{Benchmark LIBERO và đánh giá vòng kín}
-LIBERO~\cite{liu2023libero} gồm bốn bộ nhiệm vụ thao tác trên bàn (Spatial, Object, Goal, Long), mỗi bộ 10 nhiệm vụ, mỗi nhiệm vụ 50 trạng thái khởi tạo cố định. LIBERO-Spatial giữ nguyên tập vật thể nhưng thay đổi bố cục, buộc policy phải hiểu quan hệ không gian trong câu lệnh (``cái bát \emph{giữa} đĩa và ramekin''). Đánh giá là vòng kín: policy quan sát, hành động, môi trường cập nhật, rồi lặp lại. Do đó sai lệch ở một bước có thể làm thay đổi toàn bộ quỹ đạo về sau.
+\subsection{Benchmark LIBERO và closed-loop evaluation}
+LIBERO~\cite{liu2023libero} gồm bốn task suite thao tác trên bàn (Spatial, Object, Goal, Long), mỗi bộ 10 task, mỗi task 50 initial state cố định. LIBERO-Spatial giữ nguyên tập vật thể nhưng thay đổi bố cục, buộc policy phải hiểu quan hệ không gian trong câu lệnh (``cái bát \emph{giữa} đĩa và ramekin''). Đánh giá là closed-loop: policy quan sát, hành động, môi trường cập nhật, rồi lặp lại. Do đó sai lệch ở một bước có thể làm thay đổi toàn bộ trajectory về sau.
 
 \subsection{Dịch chuyển phân phối ảnh và độ bền vững thị giác}
 Thay đổi chiếu sáng là một dạng dịch chuyển phân phối hiệp biến ở đầu vào: phân phối ảnh $p(o)$ thay đổi trong khi quan hệ đúng giữa cảnh và hành động không đổi. Các nghiên cứu về độ bền vững ảnh như ImageNet-C~\cite{hendrycks2019benchmarking} cho thấy mạng thị giác có thể nhạy với nhiễu ảnh tổng hợp kể cả khi biến đổi không ảnh hưởng khả năng nhận dạng của con người. Với policy thao tác robot, benchmark Colosseum~\cite{pumacay2024colosseum} đánh giá policy dưới các nhiễu về ánh sáng, camera và vật thể. Thí nghiệm này chọn phép biến đổi đơn giản nhất và tách bạch nhất: nhân đều mọi kênh điểm ảnh với hệ số $\alpha=0{,}7$. Phép biến đổi không thay đổi hình học, màu tương đối hay vị trí vật thể, nên khác biệt giữa hai điều kiện, nếu có, chủ yếu do thay đổi cường độ ảnh đầu vào. Có hai lưu ý: với OpenVLA, ảnh còn đi qua bước nén JPEG nên tác động không thuần là thay đổi cường độ; và biến thiên ngẫu nhiên giữa các lần chạy lặp chưa được đo (Mục~\ref{sec:conclusion}).
