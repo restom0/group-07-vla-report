@@ -22,9 +22,9 @@ Báo cáo này đặt câu hỏi hẹp và kiểm chứng được: \emph{khi gi
 \end{enumerate}
 
 \subsection{Phạm vi và đóng góp}
-Nghiên cứu là một \emph{paired experiment quy mô nhỏ}: 1 task, 10 initial state, 2 mức độ sáng, 2 policy, trong đó OpenVLA được chạy hai lần (tổng 60 episode). Kết quả không đủ để kết luận về độ bền vững chung của VLA; nó cung cấp bằng chứng có kiểm soát và quy trình tái lập để mở rộng. Đóng góp cụ thể:
+Nghiên cứu là một \emph{paired experiment quy mô nhỏ}: 1 task, 10 initial state, 2 mức độ sáng, 2 policy (tổng 40 episode). Kết quả không đủ để kết luận về độ bền vững chung của VLA; nó cung cấp bằng chứng có kiểm soát và quy trình tái lập để mở rộng. Đóng góp cụ thể:
 \begin{itemize}
   \item Bộ mã nguồn paired evaluation: hai điều kiện độ sáng dùng chung trạng thái mô phỏng, seed, checkpoint và horizon; chỉ khác hệ số nhân điểm ảnh.
-  \item Mở rộng quy trình từ SmolVLA sang OpenVLA với hai bản cài đặt preprocessing (PIL và TensorFlow như mã gốc), cho phép so sánh hai lần chạy OpenVLA độc lập.
+  \item Mở rộng quy trình từ SmolVLA sang OpenVLA, dùng đúng các bước preprocessing TensorFlow trong mã đánh giá LIBERO của OpenVLA và ghim revision checkpoint.
   \item Kết quả định lượng kèm Wilson confidence interval, exact McNemar test và Newcombe confidence interval cho paired difference, cùng phân tích từng initial state và chi phí inference.
 \end{itemize}

@@ -17,9 +17,8 @@ Bảng~\ref{tab:design} cho ma trận thí nghiệm.
 \toprule
 Policy & $\alpha=1{,}0$ & $\alpha=0{,}7$ \\
 \midrule
-SmolVLA (Kaggle) & 10 & 10 \\
-OpenVLA (Colab) & 10 & 10 \\
-OpenVLA (Kaggle) & 10 & 10 \\
+SmolVLA & 10 & 10 \\
+OpenVLA & 10 & 10 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -32,7 +31,7 @@ Thứ tự chạy trong mỗi trạng thái là $\alpha=1{,}0$ trước, $0{,}7$
   \item \textbf{Exact McNemar test}~\cite{mcnemar1947note}: dưới null hypothesis, mỗi discordant pair có xác suất $1/2$ rơi vào $b$ hoặc $c$; giá trị $p$ hai phía là $P(\text{Bin}(b+c,\tfrac12)\text{ cực đoan bằng hoặc hơn quan sát})$. Test chỉ dùng các discordant pair, phù hợp với paired design.
   \item \textbf{Số bước tới thành công}, chỉ tính trên episode thành công.
   \item \textbf{Confidence interval cho paired difference} $p_{0{,}7}-p_{1{,}0}$: phương pháp 10 của Newcombe~\cite{newcombe1998improved}, ghép hai khoảng Wilson của từng tỷ lệ và hiệu chỉnh theo tương quan $\hat\varphi$ giữa hai lần chạy cùng trạng thái. Với $A$ là số cặp cùng thành công, $D$ cùng thất bại và $N$ số cặp, mã dùng $\hat\varphi=\max(AD-BC-N/2,\,0)/\sqrt{(A+B)(C+D)(A+C)(B+D)}$ khi $AD\ge BC$ ($\hat\varphi=(AD-BC)/\sqrt{\cdot}$ khi $AD<BC$), và $\hat\varphi=0$ khi mẫu số bằng 0.
-  \item \textbf{Chi phí}: wall-clock time của episode, thời gian inference trung bình mỗi bước (chỉ lần chạy OpenVLA Colab ghi chỉ số này; gồm preprocessing của HF processor và \texttt{predict\_action}), bộ nhớ CUDA đỉnh do PyTorch cấp phát.
+  \item \textbf{Chi phí}: wall-clock time của episode, wall-clock time trung bình mỗi bước (gồm inference, mô phỏng, xử lý ảnh và ghi video), bộ nhớ CUDA đỉnh do PyTorch cấp phát.
 \end{itemize}
 
 \subsection{Cỡ mẫu và statistical power}
@@ -43,7 +42,6 @@ Với $n=10$ cặp, McNemar chính xác hai phía chỉ đạt $p<0{,}05$ trong 
 \label{subsec:runtime}
 \begin{itemize}
   \item \textbf{SmolVLA:} Kaggle Notebook, GPU, Python 3.13, LeRobot 0.4.4, chạy ngày 29/11/2026. Notebook \texttt{kaggle-smolvla/vla-notebook.ipynb}; toàn bộ notebook (cài đặt, tải mô hình, 20 episode) chạy trong 1346~giây. Phần output in ra trong notebook không có tên GPU; theo mã hiện tại (chưa xác minh trùng bản đã chạy ngày 29/11/2026), tên GPU được ghi vào \texttt{run.json} trong Output của notebook, nhưng tệp này chưa được tải về; metadata của notebook ghi \texttt{isGpuEnabled: false}, mâu thuẫn với bộ nhớ CUDA đỉnh 1034~MiB đo được. Nhóm chưa giải thích được mâu thuẫn này; bộ nhớ CUDA khác 0 cho thấy policy đã chạy trên GPU.
-  \item \textbf{OpenVLA (Colab):} Google Colab, GPU NVIDIA Tesla T4 (khoảng 15~GiB khả dụng), trọng số quantization 4-bit bằng \texttt{bitsandbytes}~\cite{dettmers2023qlora} (kiểu FP4 mặc định), phép tính fp16 vì T4 không hỗ trợ bf16. Colab không cấp được GPU mạnh hơn (L4, A100) tại thời điểm chạy nên nhóm dùng GPU được cấp. OpenVLA chạy ngày 08--09/12/2026. Lần chạy thí điểm cho trạng thái~0 (2 episode, cả hai mức sáng) chạy trước, mất khoảng 7~phút; lần chạy chính tiếp tục từ trạng thái~1 nhờ cơ chế resume (khoảng 49~phút). Mọi episode dùng horizon 280 bước theo giao thức LeRobot để hai policy dùng chung; mã đánh giá của OpenVLA dùng 220 bước cho LIBERO-Spatial~\cite{openvla_libero_eval}. Khác biệt này không đổi kết quả: ở cả hai lần chạy OpenVLA, mọi episode thành công kết thúc trước bước 120, nên đều thành công nếu cắt ở 220 bước, và episode thất bại vẫn thất bại. Kim và cộng sự báo cáo quantization 4-bit cho success rate tương đương bf16 trên tập BridgeData~V2~\cite{walke2023bridgedata} của họ~\cite{kim2024openvla}; nhóm không tự kiểm chứng điều này trên LIBERO.
-  \item \textbf{OpenVLA (Kaggle):} Kaggle Notebook, GPU Tesla T4, cùng giao thức với lần chạy Colab (4-bit, fp16, horizon 280, seed $123+s$, chỉ third-person camera), chạy trong môi trường ảo Python~3.11 riêng. Lần chạy thí điểm cho trạng thái~0 chạy trước, sau đó mở rộng lên trạng thái 1--9 trong cùng thư mục kết quả; tổng 20 episode mất 3322~giây. Khác biệt với lần chạy Colab nằm ở adapter (Mục~\ref{sec:system}), revision và phiên bản thư viện (Mục~\ref{sec:data}).
+  \item \textbf{OpenVLA:} Kaggle Notebook, GPU NVIDIA Tesla T4 (khoảng 15~GiB khả dụng), Python~3.11 trong môi trường ảo riêng, trọng số quantization 4-bit bằng \texttt{bitsandbytes}~\cite{dettmers2023qlora}, phép tính fp16 vì T4 không hỗ trợ bf16. Lần chạy thí điểm cho trạng thái~0 chạy trước, sau đó mở rộng lên trạng thái 1--9 trong cùng thư mục kết quả; tổng 20 episode mất 3322~giây. Mọi episode dùng horizon 280 bước theo giao thức LeRobot để hai policy dùng chung; mã đánh giá của OpenVLA dùng 220 bước cho LIBERO-Spatial~\cite{openvla_libero_eval}. Khác biệt này không đổi kết quả: mọi episode thành công kết thúc trước bước 120, nên đều thành công nếu cắt ở 220 bước, và episode thất bại vẫn thất bại. Kim và cộng sự báo cáo quantization 4-bit cho success rate tương đương bf16 trên tập BridgeData~V2~\cite{walke2023bridgedata} của họ~\cite{kim2024openvla}; nhóm không tự kiểm chứng điều này trên LIBERO.
 \end{itemize}
 Thời gian episode gồm cả render mô phỏng, ghi video và inference; thời gian tải mô hình không tính. Vì hai policy chạy trên phần cứng khác nhau, so sánh thời gian chỉ mang tính tham khảo.
