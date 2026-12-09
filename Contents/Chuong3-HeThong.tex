@@ -26,7 +26,7 @@ với $I\in\{0,\dots,255\}^{H\times W\times3}$. Hàm kiểm tra $\alpha\in[0,1]$
 Mỗi bước, hai ảnh đã giảm sáng được chuẩn hóa về $[0,1]$, ghép với robot state 8 chiều và câu lệnh thành batch; preprocessor và postprocessor của LeRobot~0.4.4~\cite{cadene2024lerobot} chuẩn hóa và giải chuẩn hóa hành động. SmolVLA dự đoán một chunk và đưa vào queue; \texttt{select\_action} trả từng hành động trong queue và chỉ gọi lại mô hình khi queue rỗng. Queue được reset ở đầu mỗi episode.
 
 \subsection{Adapter cho OpenVLA}
-Adapter tái hiện bằng PIL các bước preprocessing trong mã đánh giá LIBERO của OpenVLA~\cite{kim2024openvla} (mã gốc dùng phép biến đổi TensorFlow):
+Nhóm có hai bản adapter cho OpenVLA, cùng thực hiện các bước preprocessing trong mã đánh giá LIBERO của OpenVLA~\cite{kim2024openvla}. Bản dùng cho lần chạy Colab tái hiện các bước bằng PIL; bản dùng cho lần chạy Kaggle gọi đúng các phép biến đổi TensorFlow của mã gốc (\texttt{encode\_jpeg}, resize \texttt{lanczos3}, \texttt{crop\_and\_resize}):
 \begin{enumerate}
   \item Lấy ảnh third-person camera, xoay $180^\circ$, áp dụng công thức~\eqref{eq:brightness}.
   \item Encode rồi decode JPEG (chất lượng 95) để khớp nén ảnh trong dữ liệu RLDS, đổi kích thước về $224\times224$ bằng Lanczos.
@@ -34,7 +34,7 @@ Adapter tái hiện bằng PIL các bước preprocessing trong mã đánh giá 
   \item Gọi \texttt{predict\_action} với \texttt{unnorm\_key="libero\_spatial"}, greedy decoding (\texttt{do\_sample=False}), trên prompt \texttt{"In: What action should the robot take to \{lệnh\}?\textbackslash nOut:"}.
   \item Postprocessing gripper: ánh xạ $[0,1]\to[-1,1]$, lấy dấu, rồi đảo dấu vì quy ước của OpenVLA ($+1$ là mở) ngược với LIBERO.
 \end{enumerate}
-OpenVLA sinh một hành động mỗi lần inference, nên số lần gọi mô hình bằng số bước của episode.
+Bản Kaggle còn tự nối token rỗng 29871 vào cuối prompt cùng phần tử tương ứng của attention mask trước khi gọi \texttt{predict\_action}, và ghim revision của checkpoint; bản Colab để mã từ xa của checkpoint tự xử lý token này. OpenVLA sinh một hành động mỗi lần inference, nên số lần gọi mô hình bằng số bước của episode.
 
 \subsection{Cơ chế bảo vệ và quy tắc dừng}
 Mỗi hành động phải có đúng 7 phần tử hữu hạn, nếu không chương trình dừng với lỗi. Episode kết thúc khi (i) \texttt{check\_success()} đúng, (ii) môi trường báo \texttt{done}, hoặc (iii) đạt 280 bước. Kết quả từng episode được ghi nguyên tử vào CSV (ghi tệp tạm rồi đổi tên); khóa tệp ngăn hai tiến trình ghi cùng thư mục; tệp \texttt{run.json} lưu cấu hình và phiên bản thư viện, và chương trình từ chối tiếp tục nếu cấu hình thay đổi.

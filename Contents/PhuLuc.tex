@@ -3,10 +3,10 @@
 
 \subsection{Cấu hình và lệnh tái chạy}
 \label{app:config}
-Bảng~\ref{tab:config} tóm tắt cấu hình chung của hai lần chạy.
+Bảng~\ref{tab:config} tóm tắt cấu hình chung của ba lần chạy.
 \begin{table}[htbp]
 \centering
-\caption{Cấu hình chung của hai lần chạy.}
+\caption{Cấu hình chung của ba lần chạy.}
 \label{tab:config}
 \begin{tabular}{ll}
 \toprule
@@ -29,20 +29,21 @@ bash scripts/setup_openvla_env.sh /content/ovenv
 MUJOCO_GL=egl PYOPENGL_PLATFORM=egl MPLBACKEND=Agg \
   /content/ovenv/bin/python scripts/run_openvla.py \
   --states 0 1 2 3 4 5 6 7 8 9 --quantize 4bit --output OUT
-python scripts/analyze_results.py \
-  results/smolvla_kaggle/episodes_success.csv \
-  OUT/episodes.csv OUT/analysis
+python scripts/analyze_results.py results/analysis \
+  SmolVLA=results/smolvla_kaggle/episodes_success.csv \
+  "OpenVLA (Colab)=results/openvla_colab/episodes.csv" \
+  "OpenVLA (Kaggle)=results/openvla_kaggle/episodes.csv"
 \end{verbatim}
-SmolVLA được chạy bằng notebook \texttt{kaggle-smolvla/vla-notebook.ipynb} trên Kaggle (bật GPU, chạy lần lượt mọi cell). Lệnh chạy OpenVLA có thể tiếp tục sau khi bị ngắt: cặp (trạng thái, $\alpha$) nào đã có dòng trong \texttt{episodes.csv} và video tương ứng thì được bỏ qua. Tệp \texttt{run.json} lưu checkpoint, mức quantization, tên GPU và phiên bản thư viện; chương trình từ chối ghi tiếp nếu cấu hình khác lần chạy trước.
+SmolVLA được chạy bằng notebook \texttt{kaggle-smolvla/vla-notebook.ipynb} trên Kaggle (bật GPU, chạy lần lượt mọi cell). Lần chạy OpenVLA trên Kaggle dùng notebook \texttt{kaggle-openvla/notebooks/brightness\_experiment.ipynb} (bản đã chạy kèm output: \texttt{kaggle-openvla/openvla-kaggle-run.ipynb}); hướng dẫn trong \texttt{kaggle-openvla/README.md}. Lệnh chạy OpenVLA có thể tiếp tục sau khi bị ngắt: cặp (trạng thái, $\alpha$) nào đã có dòng trong \texttt{episodes.csv} và video tương ứng thì được bỏ qua. Tệp \texttt{run.json} lưu checkpoint, mức quantization, tên GPU và phiên bản thư viện; chương trình từ chối ghi tiếp nếu cấu hình khác lần chạy trước.
 
 Hai sự cố môi trường được ghi lại để người tái chạy tránh: (i) \texttt{tokenizers}~0.19.1 mà OpenVLA yêu cầu không có bản dựng sẵn cho Python~3.13 của Colab, nên nhóm tạo môi trường ảo Python~3.11 riêng; (ii) \texttt{bitsandbytes} nhập \texttt{triton}, vốn cần \texttt{setuptools} trong môi trường ảo.
 
 \subsection{Ca kiểm thử và vết episode}
 \label{app:trace}
-Mỗi episode lưu một video ghép ảnh hai camera sau khi giảm sáng, trước bước preprocessing riêng của policy (với OpenVLA, video có thêm wrist camera dù policy không dùng), và một dòng trong \texttt{episodes.csv} gồm: trạng thái, $\alpha$, thành công, số bước, thời gian, thời gian inference mỗi bước, peak memory. Bảng~\ref{tab:perstate} ở Mục~\ref{sec:results} là vết rút gọn của toàn bộ 40 episode.
+Mỗi episode lưu một video ghép ảnh hai camera sau khi giảm sáng, trước bước preprocessing riêng của policy (với OpenVLA, video có thêm wrist camera dù policy không dùng), và một dòng trong \texttt{episodes.csv} gồm: trạng thái, $\alpha$, thành công, số bước, thời gian, thời gian inference mỗi bước, peak memory. Bảng~\ref{tab:perstate} ở Mục~\ref{sec:results} là vết rút gọn của toàn bộ 60 episode.
 
 \subsection{Repository và video}
 \begin{itemize}
   \item Mã nguồn: thư mục \texttt{brightness-experiment} của nhóm (nộp kèm báo cáo).
-  \item Số liệu: \texttt{results/openvla\_colab/episodes.csv} (chép từ terminal Colab) và \texttt{results/smolvla\_kaggle/episodes\_success.csv} (trích từ output notebook). Bản gốc \texttt{episodes.csv}, \texttt{run.json} và 20 video OpenVLA nằm trong thư mục \texttt{vla-brightness/openvla\_results} trên Google Drive của nhóm: \url{https://drive.google.com/drive/folders/1ASM2PKQIrxIpDSNUaQXtIyMuhcZYKZrJ}.
+  \item Số liệu: \texttt{results/openvla\_colab/episodes.csv} (chép từ terminal Colab), \texttt{results/openvla\_kaggle/} (\texttt{episodes.csv}, \texttt{run.json} và 20 video gốc từ Output notebook Kaggle) và \texttt{results/smolvla\_kaggle/episodes\_success.csv} (trích từ output notebook). Bản gốc \texttt{episodes.csv}, \texttt{run.json} và 20 video OpenVLA nằm trong thư mục \texttt{vla-brightness/openvla\_results} trên Google Drive của nhóm: \url{https://drive.google.com/drive/folders/1ASM2PKQIrxIpDSNUaQXtIyMuhcZYKZrJ}.
 \end{itemize}
