@@ -28,19 +28,19 @@ Lệnh chạy OpenVLA (trong thư mục \texttt{kaggle-openvla}) và lệnh phâ
 python scripts/run_evaluation.py --states 0 --output OUT
 python scripts/run_evaluation.py --output OUT
 python scripts/analyze_results.py results/analysis \
-  SmolVLA=results/smolvla_kaggle/episodes_success.csv \
+  SmolVLA=results/smolvla_colab/episodes.csv \
   OpenVLA=results/openvla_kaggle/episodes.csv
 \end{verbatim}
-SmolVLA được chạy bằng notebook \texttt{kaggle-smolvla/vla-notebook.ipynb} trên Kaggle (bật GPU, chạy lần lượt mọi cell). OpenVLA được chạy bằng notebook \texttt{kaggle-openvla/notebooks/brightness\_experiment.ipynb} (bản đã chạy kèm output: \texttt{kaggle-openvla/openvla-kaggle-run.ipynb}); hướng dẫn trong \texttt{kaggle-openvla/README.md}. Lệnh chạy OpenVLA có thể tiếp tục sau khi bị ngắt: cặp (trạng thái, $\alpha$) nào đã có dòng trong \texttt{episodes.csv} và video tương ứng thì được bỏ qua. Tệp \texttt{run.json} lưu checkpoint, mức quantization, tên GPU và phiên bản thư viện; chương trình từ chối ghi tiếp nếu cấu hình khác lần chạy trước.
+SmolVLA được chạy bằng notebook \texttt{kaggle-smolvla/vla-notebook.ipynb} trên Kaggle (bật GPU, chạy lần lượt mọi cell) và chạy lại bằng \texttt{colab-smolvla/smolvla\_colab\_drive.ipynb} trên Colab (chọn GPU T4, Run all; notebook mount Google Drive và chép kết quả vào \texttt{MyDrive/vla-brightness/smolvla\_results} sau mỗi trạng thái). OpenVLA được chạy bằng notebook \texttt{kaggle-openvla/notebooks/brightness\_experiment.ipynb} (bản đã chạy kèm output: \texttt{kaggle-openvla/openvla-kaggle-run.ipynb}); hướng dẫn trong \texttt{kaggle-openvla/README.md}. Lệnh chạy OpenVLA có thể tiếp tục sau khi bị ngắt: cặp (trạng thái, $\alpha$) nào đã có dòng trong \texttt{episodes.csv} và video tương ứng thì được bỏ qua. Tệp \texttt{run.json} lưu checkpoint, mức quantization, tên GPU và phiên bản thư viện; chương trình từ chối ghi tiếp nếu cấu hình khác lần chạy trước.
 
 Hai sự cố môi trường được ghi lại để người tái chạy tránh: (i) \texttt{tokenizers}~0.19.1 mà OpenVLA yêu cầu không có bản dựng sẵn cho Python~3.13, nên notebook tạo môi trường ảo Python~3.11 riêng; (ii) \texttt{transformers}~4.40.1 cần \texttt{accelerate}~0.30.1 để nạp mô hình 4-bit.
 
 \subsection{Ca kiểm thử và vết episode}
 \label{app:trace}
-Mỗi episode lưu một video ghép ảnh hai camera sau khi giảm sáng, trước bước preprocessing riêng của policy (với OpenVLA, video có thêm wrist camera dù policy không dùng), và một dòng trong \texttt{episodes.csv} gồm: trạng thái, $\alpha$, thành công, số bước, thời gian, thời gian inference mỗi bước, peak memory. Bảng~\ref{tab:perstate} ở Mục~\ref{sec:results} là vết rút gọn của toàn bộ 40 episode.
+Mỗi episode lưu một video ghép ảnh hai camera sau khi giảm sáng, trước bước preprocessing riêng của policy (với OpenVLA, video có thêm wrist camera dù policy không dùng), và một dòng trong \texttt{episodes.csv} gồm: trạng thái, $\alpha$, thành công, số bước, thời gian, peak memory của tiến trình và của CUDA. Bảng~\ref{tab:perstate} ở Mục~\ref{sec:results} là vết rút gọn của toàn bộ 40 episode.
 
 \subsection{Repository và video}
 \begin{itemize}
   \item Mã nguồn: thư mục \texttt{brightness-experiment} của nhóm (nộp kèm báo cáo).
-  \item Số liệu: \texttt{results/openvla\_kaggle/} (\texttt{episodes.csv}, \texttt{run.json} và 20 video gốc từ Output notebook Kaggle) và \texttt{results/smolvla\_kaggle/episodes\_success.csv} (trích từ output notebook). Thư mục chung của nhóm trên Google Drive: \url{https://drive.google.com/drive/folders/1ASM2PKQIrxIpDSNUaQXtIyMuhcZYKZrJ}.
+  \item Số liệu: \texttt{results/openvla\_kaggle/} (\texttt{episodes.csv}, \texttt{run.json} và 20 video gốc từ Output notebook Kaggle) và \texttt{results/smolvla\_colab/} (\texttt{episodes.csv}, \texttt{run.json} của lần chạy lại SmolVLA; 20 video trong Google Drive), cùng \texttt{results/smolvla\_kaggle/episodes\_success.csv} (kết quả lần chạy đầu, trích từ output notebook). Thư mục chung của nhóm trên Google Drive: \url{https://drive.google.com/drive/folders/1ASM2PKQIrxIpDSNUaQXtIyMuhcZYKZrJ}.
 \end{itemize}

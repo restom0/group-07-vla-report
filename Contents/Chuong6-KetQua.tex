@@ -1,7 +1,7 @@
 \section{Kết quả}
 \label{sec:results}
 
-Mục này báo cáo 40 episode: 20 của SmolVLA và 20 của OpenVLA, cả hai chạy trên Kaggle. Số liệu OpenVLA là \texttt{episodes.csv} và \texttt{run.json} gốc trong Output của notebook, kèm 20 video. Số liệu SmolVLA trích từ phần output in ra trong notebook Kaggle, vốn chỉ in thành công/thất bại cho trạng thái 1--9 (theo mã hiện tại, số bước và thời gian của mọi episode được ghi vào \texttt{episodes.csv} trong Output của notebook, nhưng tệp này chưa được tải về). Wilson confidence interval, McNemar test, Newcombe confidence interval cho paired difference và số bước trung bình trên các cặp đều do \texttt{scripts/analyze\_results.py} tính từ hai tệp này (kết quả trong \texttt{results/analysis/}).
+Mục này báo cáo 40 episode: 20 của SmolVLA và 20 của OpenVLA. Số liệu OpenVLA là \texttt{episodes.csv} và \texttt{run.json} gốc của lần chạy trên Kaggle (Tesla~T4), kèm 20 video. SmolVLA được chạy lần đầu trên Kaggle (29/11/2026), nhưng chỉ phần thành công/thất bại được lưu lại; nhóm chạy lại toàn bộ 20 episode trên Google Colab (Tesla~T4, 10/12/2026) với cùng mã, checkpoint và seed để có đủ số bước, thời gian và bộ nhớ. Kết quả thành công/thất bại của lần chạy lại trùng khớp với lần đầu ở cả 20 episode, nên số liệu SmolVLA dưới đây lấy từ \texttt{episodes.csv} và \texttt{run.json} của lần chạy lại. Wilson confidence interval, McNemar test, Newcombe confidence interval cho paired difference và số bước trung bình trên các cặp đều do \texttt{scripts/analyze\_results.py} tính từ hai tệp này (kết quả trong \texttt{results/analysis/}).
 
 \subsection{Kết quả trong điều kiện chuẩn}
 Ở ảnh gốc ($\alpha=1{,}0$), SmolVLA thành công 7/10 episode và OpenVLA 9/10 (Bảng~\ref{tab:main}). Wilson confidence interval 95\% chồng lấn phần lớn ([0{,}40;\,0{,}89] và [0{,}60;\,0{,}98]), nên với 10 trạng thái không thể nói policy nào tốt hơn ở điều kiện chuẩn. Hình~\ref{fig:success} biểu diễn cùng số liệu.
@@ -36,24 +36,24 @@ OpenVLA & 0{,}7 & 7/10 & 0{,}70 & [0{,}40;\ 0{,}89] \\
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả theo trạng thái (1 = thành công). Cột ``Bước'' là số bước điều khiển của OpenVLA; 280 là hết giới hạn. Số bước của SmolVLA chưa có trong dữ liệu đã tải về.}
+\caption{Kết quả theo trạng thái: 1 = thành công; số trong ngoặc là số bước điều khiển, 280 là hết giới hạn.}
 \label{tab:perstate}
-\begin{tabular}{c cc cc cc}
+\begin{tabular}{c cc cc}
 \toprule
- & \multicolumn{2}{c}{SmolVLA} & \multicolumn{2}{c}{OpenVLA} & \multicolumn{2}{c}{Bước OpenVLA} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Trạng thái & 1{,}0 & 0{,}7 & 1{,}0 & 0{,}7 & 1{,}0 & 0{,}7 \\
+ & \multicolumn{2}{c}{SmolVLA} & \multicolumn{2}{c}{OpenVLA} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Trạng thái & $\alpha=1{,}0$ & $\alpha=0{,}7$ & $\alpha=1{,}0$ & $\alpha=0{,}7$ \\
 \midrule
-0 & 1 & 1 & 1 & 1 & 75 & 77 \\
-1 & 1 & 1 & 1 & \textbf{0} & 86 & 280 \\
-2 & \textbf{0} & \textbf{0} & 1 & \textbf{0} & 89 & 280 \\
-3 & 1 & 1 & \textbf{0} & \textbf{0} & 280 & 280 \\
-4 & \textbf{0} & 1 & 1 & 1 & 77 & 74 \\
-5 & \textbf{0} & 1 & 1 & 1 & 83 & 92 \\
-6 & 1 & 1 & 1 & 1 & 74 & 77 \\
-7 & 1 & 1 & 1 & 1 & 90 & 82 \\
-8 & 1 & 1 & 1 & 1 & 94 & 114 \\
-9 & 1 & 1 & 1 & 1 & 80 & 89 \\
+0 & 1 (79) & 1 (79) & 1 (75) & 1 (77) \\
+1 & 1 (78) & 1 (78) & 1 (86) & \textbf{0} (280) \\
+2 & \textbf{0} (280) & \textbf{0} (280) & 1 (89) & \textbf{0} (280) \\
+3 & 1 (82) & 1 (81) & \textbf{0} (280) & \textbf{0} (280) \\
+4 & \textbf{0} (280) & 1 (110) & 1 (77) & 1 (74) \\
+5 & \textbf{0} (280) & 1 (75) & 1 (83) & 1 (92) \\
+6 & 1 (81) & 1 (81) & 1 (74) & 1 (77) \\
+7 & 1 (78) & 1 (78) & 1 (90) & 1 (82) \\
+8 & 1 (82) & 1 (80) & 1 (94) & 1 (114) \\
+9 & 1 (78) & 1 (76) & 1 (80) & 1 (89) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -63,10 +63,10 @@ Trả lời RQ1. Với SmolVLA, không quan sát thấy suy giảm ở mức sá
 
 Trả lời RQ2, ở mức mô tả: SmolVLA thành công nhiều hơn ở ảnh tối, OpenVLA thành công ít hơn. Với 2 discordant pair mỗi policy và hai policy khác nhau đồng thời về kích thước, camera, phần cứng và quantization, dữ liệu không cho phép kết luận hai policy phản ứng khác nhau với can thiệp.
 
-Ở 7 trạng thái OpenVLA thành công ở cả hai mức sáng, số bước trung bình là 81{,}86 ở ảnh gốc và 86{,}43 ở ảnh tối; chênh lệch theo cặp từ $-8$ đến $+20$ bước, trung bình $+4{,}6$. Chênh lệch nhỏ so với biến thiên giữa các trạng thái, nên chưa có xu hướng rõ ràng về tốc độ hoàn thành.
+Ở 7 trạng thái thành công ở cả hai mức sáng, số bước trung bình của SmolVLA là 79{,}71 ở ảnh gốc và 79{,}00 ở ảnh tối (chênh lệch theo cặp từ $-2$ đến $0$); của OpenVLA là 81{,}86 và 86{,}43 (từ $-8$ đến $+20$, trung bình $+4{,}6$). Các chênh lệch nhỏ so với biến thiên giữa các trạng thái, nên chưa có xu hướng rõ ràng về tốc độ hoàn thành.
 
 \subsection{Phân tích lỗi}
-OpenVLA thất bại ở trạng thái~3 với cả hai mức sáng và ở trạng thái~1,~2 với ảnh tối. Mọi episode thất bại đều chạy hết 280 bước. Video của các episode này (ví dụ \texttt{state1-factor0.7.mp4}) cho phép kiểm tra trực quan. Nhóm \emph{chưa} gán nhãn loại lỗi (gắp hụt, đặt sai chỗ, kẹt) cho từng video, nên báo cáo không đưa ra nguyên nhân cụ thể. Với SmolVLA, video trạng thái~2 ở $\alpha=0{,}7$ cũng là một episode hết giới hạn 14~giây.
+OpenVLA thất bại ở trạng thái~3 với cả hai mức sáng và ở trạng thái~1,~2 với ảnh tối. Mọi episode thất bại đều chạy hết 280 bước. Video của các episode này (ví dụ \texttt{state1-factor0.7.mp4}) cho phép kiểm tra trực quan. Nhóm \emph{chưa} gán nhãn loại lỗi (gắp hụt, đặt sai chỗ, kẹt) cho từng video, nên báo cáo không đưa ra nguyên nhân cụ thể. Với SmolVLA, 4 episode thất bại (trạng thái~2 ở cả hai mức, trạng thái~4 và~5 ở ảnh gốc) cũng đều chạy hết 280 bước.
 
 Các thất bại của OpenVLA tập trung ở trạng thái 1--3, gợi ý rằng ở các trạng thái này policy nằm gần ranh giới thành công/thất bại, nên một thay đổi nhỏ ở đầu vào đủ làm trajectory rẽ nhánh. Thí nghiệm này không kiểm tra giả thuyết đó.
 
@@ -75,26 +75,23 @@ Exact McNemar test: SmolVLA có $b=0$, $c=2$; OpenVLA có $b=2$, $c=0$; cả hai
 
 \begin{table}[htbp]
 \centering
-\caption{Chi phí chạy hai policy, cặp số ghi theo thứ tự $\alpha=1{,}0$ / $\alpha=0{,}7$. OpenVLA: thời gian là trung bình trên 10 episode mỗi mức sáng, wall-clock mỗi bước là tổng thời gian chia tổng số bước, số bước tính trên 7 trạng thái thành công ở cả hai mức. SmolVLA: chỉ có hai episode thí điểm ở trạng thái~0. Không lần chạy nào ghi riêng thời gian inference.}
+\caption{Chi phí chạy hai policy trên Tesla~T4, cặp số ghi theo thứ tự $\alpha=1{,}0$ / $\alpha=0{,}7$. Thời gian episode là trung bình trên 10 episode mỗi mức sáng; wall-clock mỗi bước là tổng thời gian chia tổng số bước; số bước tính trên 7 trạng thái thành công ở cả hai mức. Không lần chạy nào ghi riêng thời gian inference.}
 \label{tab:cost}
 \begin{tabular}{lcc}
 \toprule
 Chỉ số & SmolVLA & OpenVLA \\
 \midrule
-GPU & Kaggle (chưa ghi tên) & Tesla T4, 4-bit \\
-Wall-clock mỗi bước (s) & $\approx$0{,}35 & 1{,}35 / 1{,}34 \\
-Thời gian episode (s) & 27{,}4 / 26{,}9 & 138{,}3 / 193{,}9 \\
-Số bước tới thành công & 79 / 79 & 81{,}86 / 86{,}43 \\
-Bộ nhớ CUDA đỉnh (MiB) & $\approx$1034 & 4842{,}7 / 4842{,}1 \\
-Tổng thời gian 20 episode (s) & 1346\textsuperscript{*} & 3322 \\
+Quantization & không & 4-bit, fp16 \\
+Wall-clock mỗi bước (s) & 0{,}51 / 0{,}53 & 1{,}35 / 1{,}34 \\
+Thời gian episode (s) & 71{,}7 / 54{,}5 & 138{,}3 / 193{,}9 \\
+Số bước tới thành công & 79{,}71 / 79{,}00 & 81{,}86 / 86{,}43 \\
+Bộ nhớ CUDA đỉnh (MiB) & 1034{,}9 & 4842{,}7 / 4842{,}1 \\
+Tổng thời gian 20 episode (s) & 1261 & 3322 \\
 \bottomrule
-\multicolumn{3}{l}{\footnotesize\textsuperscript{*}Gồm cả cài đặt và tải mô hình.}
 \end{tabular}
 \end{table}
 
-Trả lời RQ3 (Bảng~\ref{tab:cost}): OpenVLA mất 1{,}28--1{,}37~giây wall-clock time mỗi bước (khoảng giữa các episode), gồm inference, mô phỏng, xử lý ảnh và ghi video. Quy đổi, OpenVLA chỉ đạt khoảng 0{,}74 bước mỗi giây, thấp hơn nhiều so với tần số điều khiển 20~Hz của môi trường, nên chỉ chấp nhận được trong mô phỏng, nơi môi trường chờ policy. Chênh lệch thời gian episode trung bình giữa hai mức sáng chỉ do số episode thất bại chạy hết 280 bước (1 ở $\alpha=1{,}0$, 3 ở $\alpha=0{,}7$); wall-clock mỗi bước gần như không đổi. Bộ nhớ CUDA đỉnh khoảng 4{,}7~GiB, vừa với khoảng 15~GiB khả dụng của T4.
-
-Hai episode thí điểm của SmolVLA (trạng thái~0, 79 bước) mất 27{,}4 và 26{,}9~giây, tức khoảng 0{,}35~giây wall-clock time mỗi bước (gồm cả mô phỏng), và bộ nhớ CUDA đỉnh khoảng 1034~MiB. So với OpenVLA, SmolVLA nhanh hơn khoảng 4 lần và dùng ít bộ nhớ GPU hơn khoảng 4{,}7 lần. Vì GPU của lần chạy SmolVLA chưa xác định và số liệu thời gian SmolVLA đã tải về chỉ có hai episode thí điểm, RQ3 chỉ được trả lời ở mức ước lượng độ lớn.
+Trả lời RQ3 (Bảng~\ref{tab:cost}): trên cùng loại GPU Tesla~T4, OpenVLA mất 1{,}28--1{,}37~giây wall-clock time mỗi bước, SmolVLA mất 0{,}50--0{,}58~giây (khoảng giữa các episode). Wall-clock time gồm inference, mô phỏng, xử lý ảnh và ghi video, nên không phải tốc độ inference thuần; với SmolVLA, policy sinh một chunk hành động cho nhiều bước nên phần mô phỏng và ghi video chiếm tỷ trọng lớn hơn. Như vậy OpenVLA chậm hơn khoảng 2{,}5 lần mỗi bước và dùng bộ nhớ CUDA đỉnh nhiều hơn khoảng 4{,}7 lần (khoảng 4{,}7~GiB so với 1{,}0~GiB), dù đã quantization 4-bit. Quy đổi, OpenVLA đạt khoảng 0{,}74 bước mỗi giây và SmolVLA khoảng 1{,}9 bước mỗi giây trong pipeline này, đều thấp hơn tần số điều khiển 20~Hz của môi trường; chỉ chấp nhận được trong mô phỏng, nơi môi trường chờ policy. Chênh lệch thời gian episode trung bình giữa hai mức sáng của mỗi policy chủ yếu do số episode thất bại chạy hết 280 bước; wall-clock mỗi bước gần như không đổi theo độ sáng.
 
 \subsection{So sánh episode thành công và thất bại}
-Episode thành công của OpenVLA kết thúc sau 74--114 bước (3{,}7--5{,}7~giây ở 20~Hz). Cả 4 episode thất bại của OpenVLA đều chạy hết 280 bước; không episode nào dừng sớm do lỗi hay hành động không hợp lệ (bộ kiểm tra hành động 7 chiều hữu hạn không bị kích hoạt). Như vậy, thất bại của OpenVLA là policy không hoàn thành task trong thời gian cho phép, không phải sự cố kỹ thuật. Với SmolVLA, dữ liệu đã tải về chỉ ghi thành công/thất bại, nên số bước của các episode thất bại (trừ video trạng thái~2, $\alpha=0{,}7$) chưa có trong báo cáo; số liệu này nằm trong \texttt{episodes.csv} của Output notebook Kaggle.
+Episode thành công của OpenVLA kết thúc sau 74--114 bước (3{,}7--5{,}7~giây ở 20~Hz). Cả 4 episode thất bại của OpenVLA đều chạy hết 280 bước; không episode nào dừng sớm do lỗi hay hành động không hợp lệ (bộ kiểm tra hành động 7 chiều hữu hạn không bị kích hoạt). Như vậy, thất bại của OpenVLA là policy không hoàn thành task trong thời gian cho phép, không phải sự cố kỹ thuật. Tương tự, episode thành công của SmolVLA kết thúc sau 75--110 bước, còn cả 4 episode thất bại đều chạy hết 280 bước. Với cả hai policy, mọi episode thành công kết thúc trước bước 120.
