@@ -1,29 +1,13 @@
 \appendix
-\section{Phụ lục}
-
-\subsection{Cấu hình và lệnh tái chạy}
+\section{Dữ liệu và quy trình tái lập}
 \label{app:config}
-Bảng~\ref{tab:config} tóm tắt cấu hình chung của hai lần chạy.
-\begin{table}[htbp]
-\centering
-\caption{Cấu hình chung của hai lần chạy.}
-\label{tab:config}
-\begin{tabular}{ll}
-\toprule
-Tham số & Giá trị \\
-\midrule
-Bộ task & LIBERO-Spatial, task 0 \\
-Initial state & 0--9 (trong 50 trạng thái lưu sẵn) \\
-Seed & $123 + s$ với $s$ là chỉ số trạng thái \\
-Bước ổn định & 10 bước hành động rỗng trước episode \\
-Giới hạn & 280 bước điều khiển (14~giây ở 20~Hz) \\
-Hệ số độ sáng & $\alpha \in \{1{,}0;\ 0{,}7\}$ \\
-Render & MuJoCo, \texttt{MUJOCO\_GL=egl} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\subsection{Thí nghiệm đối chiếu trên nhiệm vụ 0}
+Ở lần chạy đầu trên Kaggle, nhóm chỉ lưu đầy đủ kết quả nhị phân của SmolVLA. Nhóm chạy lại 20 lượt trên Colab với cùng mã, phiên bản trọng số và hạt giống. Kết quả thành công hoặc thất bại trùng khớp ở cả 20 lượt. Số bước, thời gian và bộ nhớ của SmolVLA trong Bảng~\ref{tab:cost} lấy từ lần chạy lại. OpenVLA dùng số liệu từ Kaggle. Cả hai lần đo sử dụng \texttt{hf-libero}~0.1.5, MuJoCo~3.8.1 và robosuite~1.4.0.
 
-Lệnh chạy OpenVLA (trong thư mục \texttt{kaggle-openvla}) và lệnh phân tích:
+SmolVLA chạy với Python~3.13 và PyTorch~2.10.0 trên Colab. OpenVLA dùng Python~3.11 và lượng tử hóa 4~bit. Kết quả lượng tử hóa trên BridgeData~V2~\cite{walke2023bridgedata,kim2024openvla} không trực tiếp xác định ảnh hưởng của lượng tử hóa trên LIBERO. Nhóm giữ giới hạn 280 bước thay vì 220 bước trong mã đánh giá OpenVLA~\cite{openvla_libero_eval}. Mọi lượt thành công trong thí nghiệm đối chiếu đều kết thúc trước bước 120.
+
+Các lệnh dưới đây dùng trong bộ mã thí nghiệm ban đầu của nhóm. Bảng~\ref{tab:perstate} ghi kết quả và số bước theo từng trạng thái.
+{\small
 \begin{verbatim}
 python scripts/run_evaluation.py --states 0 --output OUT
 python scripts/run_evaluation.py --output OUT
@@ -31,16 +15,15 @@ python scripts/analyze_results.py results/analysis \
   SmolVLA=results/smolvla_colab/episodes.csv \
   OpenVLA=results/openvla_kaggle/episodes.csv
 \end{verbatim}
-SmolVLA được chạy bằng notebook \texttt{kaggle-smolvla/vla-notebook.ipynb} trên Kaggle (bật GPU, chạy lần lượt mọi cell) và chạy lại bằng \texttt{colab-smolvla/smolvla\_colab\_drive.ipynb} trên Colab (chọn GPU T4, Run all; notebook mount Google Drive và chép kết quả vào \texttt{MyDrive/vla-brightness/smolvla\_results} sau mỗi trạng thái). OpenVLA được chạy bằng notebook \texttt{kaggle-openvla/notebooks/brightness\_experiment.ipynb} (bản đã chạy kèm output: \texttt{kaggle-openvla/openvla-kaggle-run.ipynb}); hướng dẫn trong \texttt{kaggle-openvla/README.md}. Lệnh chạy OpenVLA có thể tiếp tục sau khi bị ngắt: cặp (trạng thái, $\alpha$) nào đã có dòng trong \texttt{episodes.csv} và video tương ứng thì được bỏ qua. Tệp \texttt{run.json} lưu checkpoint, mức quantization, tên GPU và phiên bản thư viện; chương trình từ chối ghi tiếp nếu cấu hình khác lần chạy trước.
+}
+Tài liệu kèm theo của nhóm được lưu tại \href{https://drive.google.com/drive/folders/1ASM2PKQIrxIpDSNUaQXtIyMuhcZYKZrJ}{thư mục Google Drive của dự án}.
 
-Hai sự cố môi trường được ghi lại để người tái chạy tránh: (i) \texttt{tokenizers}~0.19.1 mà OpenVLA yêu cầu không có bản dựng sẵn cho Python~3.13, nên notebook tạo môi trường ảo Python~3.11 riêng; (ii) \texttt{transformers}~4.40.1 cần \texttt{accelerate}~0.30.1 để nạp mô hình 4-bit.
-
-\subsection{Ca kiểm thử và vết episode}
+\subsection{Thí nghiệm mở rộng trên mười nhiệm vụ}
 \label{app:trace}
-Mỗi episode lưu một video ghép ảnh hai camera sau khi giảm sáng, trước bước preprocessing riêng của policy (với OpenVLA, video có thêm wrist camera dù policy không dùng), và một dòng trong \texttt{episodes.csv} gồm: trạng thái, $\alpha$, thành công, số bước, thời gian, peak memory của tiến trình và của CUDA. Bảng~\ref{tab:perstate} ở Mục~\ref{sec:results} là vết rút gọn của toàn bộ 40 episode.
+Tệp \texttt{episodes.csv} lưu một dòng cho mỗi lượt chạy. Khóa gồm mã nhiệm vụ, mã trạng thái và cấu hình. Nhóm đối chiếu chỉ dẫn, hệ số sáng, góc camera và hạt giống với \texttt{run.json} trước khi ghép cặp. Cả 249 lượt thất bại trong mẫu 600 lượt đều đạt giới hạn 280 bước. Các lượt thành công kéo dài 74--209 bước. Phân tích dựa trên nhật ký kết quả. Bản tải về có 490 trong 603 video, nên chưa đủ để phân loại lỗi bằng hình ảnh cho toàn bộ mẫu.
 
-\subsection{Repository và video}
-\begin{itemize}
-  \item Mã nguồn: thư mục \texttt{brightness-experiment} của nhóm (nộp kèm báo cáo).
-  \item Số liệu: \texttt{results/openvla\_kaggle/} (\texttt{episodes.csv}, \texttt{run.json} và 20 video gốc từ Output notebook Kaggle) và \texttt{results/smolvla\_colab/} (\texttt{episodes.csv}, \texttt{run.json} của lần chạy lại SmolVLA; 20 video trong Google Drive), cùng \texttt{results/smolvla\_kaggle/episodes\_success.csv} (kết quả lần chạy đầu, trích từ output notebook). Thư mục chung của nhóm trên Google Drive: \url{https://drive.google.com/drive/folders/1ASM2PKQIrxIpDSNUaQXtIyMuhcZYKZrJ}.
-\end{itemize}
+Từ thư mục gốc của báo cáo, lệnh sau tái tạo các bảng và hình từ 50 hàng trong \texttt{SmolVLA/matched.csv}. Chọn một thư mục đích mới cho mỗi lần chạy.
+\begin{verbatim}
+python SmolVLA/analyze.py --out ../smolvla-replot
+\end{verbatim}
+Tệp \texttt{effects.csv} chứa số lần đổi kết quả theo từng chiều và giá trị $p$. Tệp \texttt{tasks.csv} ghi số lượt thành công cho từng nhiệm vụ. Nhãn \texttt{dimmed} tương ứng với $\alpha=0{,}7$.

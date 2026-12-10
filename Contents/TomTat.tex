@@ -1,5 +1,12 @@
-\setlength{\emergencystretch}{3em}
-\begin{abstract}
+\phantomsection
 \addcontentsline{toc}{section}{Tóm tắt}
-Mô hình Vision--Language--Action (VLA) điều khiển robot trực tiếp từ ảnh camera và câu lệnh, nên thay đổi ánh sáng là một nguồn lệch phân phối đáng lo ngại khi triển khai. Báo cáo này đo ảnh hưởng của việc giảm độ sáng ảnh camera xuống 70\% lên hai VLA công khai đã fine-tune cho LIBERO-Spatial: SmolVLA (khoảng 0{,}45 tỷ tham số) và OpenVLA (7 tỷ tham số, chạy quantization 4-bit trên GPU Tesla~T4). Thí nghiệm dùng paired design: mỗi initial state 0--9 của task đặt bát lên đĩa được chạy ở cả ảnh gốc và ảnh tối, cùng seed. SmolVLA thành công 7/10 ở ảnh gốc và 9/10 ở ảnh tối; OpenVLA thành công 9/10 ở ảnh gốc và 7/10 ở ảnh tối, với các thất bại ở ảnh tối tập trung ở trạng thái 1--3. Exact McNemar test cho $p=0{,}5$ với cả hai policy, nên không khác biệt nào có ý nghĩa thống kê; với 10 cặp, confidence interval 95\% của paired difference trải từ mức suy giảm 50 đến mức cải thiện 50 điểm phần trăm. Nhóm vì vậy không phát hiện ảnh hưởng rõ ràng của độ sáng ở mức này. Chạy lại SmolVLA trên một GPU khác cho kết quả trùng khớp ở cả 20 episode. Trên cùng GPU Tesla~T4, OpenVLA 4-bit cần khoảng 1{,}3~giây wall-clock time mỗi bước và 4{,}7~GiB bộ nhớ GPU, chậm hơn SmolVLA khoảng 2{,}5 lần và tốn bộ nhớ hơn khoảng 4{,}7 lần. Mã nguồn, số liệu từng episode và video được nộp kèm báo cáo.
-\end{abstract}
+\section*{Tóm tắt}
+Khi thay đổi đầu vào của một mô hình điều khiển robot, tỷ lệ thành công chung có thể thay đổi rất ít dù robot hoàn thành nhiệm vụ ở những trạng thái khác trước. Nhóm khảo sát hiện tượng này trên bộ nhiệm vụ LIBERO-Spatial bằng cách khôi phục cùng trạng thái mô phỏng trước mỗi lượt chạy và ghi nhận cả hai chiều thay đổi kết quả.
+
+Trong thí nghiệm đầu tiên, nhóm giảm cường độ RGB xuống 70\% trên mười trạng thái của cùng một nhiệm vụ. Số lượt thành công của SmolVLA tăng từ 7 lên 9, còn của OpenVLA giảm từ 9 xuống 7. Mỗi mô hình chỉ có hai trạng thái đổi kết quả. Kiểm định McNemar chính xác hai phía cho $p=0{,}50$ ở cả hai mô hình. Trên cùng loại GPU Tesla~T4, thời gian xử lý mỗi bước của toàn bộ quy trình với OpenVLA 4~bit gấp khoảng 2,5 lần so với SmolVLA.
+
+Thí nghiệm mở rộng đánh giá riêng SmolVLA trên mười nhiệm vụ, mỗi nhiệm vụ gồm năm trạng thái ban đầu và 12 cấu hình. Trong 50 trường hợp được đối chiếu, 38 trường hợp đổi kết quả ở ít nhất một biến thể. Trong đó, 25 trường hợp thành công ở cấu hình gốc nhưng thất bại ở ít nhất một biến thể, còn 13 trường hợp thất bại ở cấu hình gốc lại thành công ở ít nhất một biến thể.
+
+Riêng với độ sáng, tỷ lệ thành công đạt 60\% ở ảnh gốc, 68\% khi giữ 50\% cường độ RGB và 46\% khi chỉ giữ 30\%. Ở mức 70\%, bốn trường hợp chuyển sang thành công và ba trường hợp chuyển sang thất bại. Bảy thay đổi này chỉ làm tăng tỷ lệ chung 2 điểm phần trăm.
+
+Kết quả cho thấy SmolVLA nhạy với đầu vào ở từng trạng thái đã thử. Tuy nhiên, chưa có đủ bằng chứng về một chiều tác động nhất quán lên tỷ lệ thành công. Không đối chiếu nào trong 11 đối chiếu mở rộng đạt mức ý nghĩa 5\% sau hiệu chỉnh Holm.

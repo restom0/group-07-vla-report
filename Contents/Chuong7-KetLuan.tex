@@ -1,30 +1,16 @@
-\section{Kết luận}
+\section{Kết luận và hướng phát triển}
 \label{sec:conclusion}
+\subsection{Kết luận chính}
+\textbf{SmolVLA có biểu hiện nhạy với thay đổi đầu vào trong các tình huống đã thử.} Bằng chứng nằm ở cả hai chiều thay đổi. Trong 50 trường hợp, 25 trường hợp thành công ở cấu hình gốc chuyển sang thất bại ở ít nhất một biến thể và 13 trường hợp thất bại ban đầu chuyển sang thành công. Nếu chỉ xét các thất bại ban đầu, ta sẽ bỏ qua 25 trường hợp mà mô hình không duy trì được kết quả đúng.
 
-\subsection{Hạn chế}
-\begin{itemize}
-  \item \textbf{Cỡ mẫu nhỏ.} Mỗi điều kiện chỉ có 10 trạng thái của \emph{một} task. Confidence interval rộng và McNemar test chỉ phát hiện được hiệu ứng rất lớn, nên kết quả không chứng minh hai policy bền vững với độ tối nói chung.
-  \item \textbf{Một mức can thiệp.} Chỉ thử $\alpha=0{,}7$. Chưa biết ở mức tối hơn (0{,}5; 0{,}3) hay khi đổi màu ánh sáng, policy có suy giảm hay không.
-  \item \textbf{Can thiệp tổng hợp.} Độ sáng được giảm bằng phép nhân lên ảnh đã render, không phải đổi light source trong mô phỏng. Ảnh không có bóng đổ mới, sensor noise hay thay đổi white balance như khi camera thật thiếu sáng.
-  \item \textbf{Hai policy không so sánh trực tiếp được.} Hai policy khác nhau về kích thước, số camera, cách biểu diễn hành động, phần cứng chạy và numerical precision (OpenVLA chạy 4-bit). Quantization 4-bit có thể làm OpenVLA kém hơn bản bf16; nhóm chưa tự kiểm chứng trên LIBERO.
-  \item \textbf{Chưa đo biến thiên giữa các lần chạy.} Mỗi cặp (trạng thái, $\alpha$) chỉ chạy một lần với một seed. Chưa có lần chạy lặp ở cùng điều kiện, nên chưa biết bao nhiêu kết quả tự lật do nhiễu; 2 discordant pair của mỗi policy có thể là nhiễu. Một lần chạy thử OpenVLA trước đó (adapter tái hiện preprocessing bằng PIL, không ghim revision, phiên bản thư viện khác) cho kết quả khác ở trạng thái 1--3, cho thấy các trạng thái này nhạy với chi tiết cài đặt.
-  \item \textbf{Kiểm tra pipeline còn thô.} SmolVLA đạt 7/10 ở ảnh gốc, thấp hơn mức 90\% công bố trên toàn bộ LIBERO-Spatial; chưa loại trừ sai lệch trong adapter SmolVLA.
-  \item \textbf{Số liệu SmolVLA đến từ lần chạy lại.} Lần chạy SmolVLA đầu tiên chỉ lưu kết quả thành công/thất bại; số bước, thời gian và bộ nhớ lấy từ lần chạy lại trên Colab, vốn cho cùng kết quả ở cả 20 episode. Cả hai lần chạy đã lưu \texttt{run.json} với revision checkpoint và phiên bản thư viện.
-  \item \textbf{Chưa phân loại lỗi.} Các video thất bại chưa được gán nhãn theo loại lỗi.
-\end{itemize}
+Độ sáng cho thấy rõ sự khác biệt giữa độ nhạy và suy giảm hiệu năng. Ở mức $0{,}7$, bảy trường hợp đổi kết quả nhưng số lượt thành công chỉ tăng một. Ở mức $0{,}3$, có 13 trường hợp chuyển sang thất bại và 6 trường hợp chuyển sang thành công. Đây là mức giảm ròng lớn nhất quan sát được. Kết quả không ủng hộ cách diễn giải đơn giản rằng ảnh càng tối thì robot càng ít thành công.
 
-\subsection{Kết luận}
-Nhóm đã xây dựng một quy trình paired evaluation, có thể tiếp tục sau khi bị ngắt, cho hai VLA công khai trên LIBERO-Spatial dưới can thiệp giảm độ sáng camera. Trên 10 initial state, giảm độ sáng xuống 70\% không làm giảm success rate của SmolVLA (7/10 $\to$ 9/10), còn OpenVLA giảm từ 9/10 xuống 7/10 do trạng thái~1 và~2. Không khác biệt nào có ý nghĩa thống kê ($p=0{,}5$ cho cả hai policy). Kết luận đúng mức là: ở mức sáng này và trên task này, nhóm không phát hiện ảnh hưởng rõ ràng của độ sáng. Về chi phí, OpenVLA 4-bit trên T4 cần khoảng 1{,}3~giây wall-clock time mỗi bước và 4{,}7~GiB bộ nhớ GPU; trên cùng GPU, OpenVLA chậm hơn SmolVLA khoảng 2{,}5 lần (wall-clock time mỗi bước) và tốn bộ nhớ hơn khoảng 4{,}7 lần.
+Với chỉ dẫn và góc nhìn, các thay đổi ròng nằm trong khoảng từ $-6$ đến $-2$ điểm phần trăm. Tuy vậy, dịch camera sang trái làm đổi kết quả ở 17/50 trường hợp. Khi đánh giá một cấu hình triển khai mới, nhóm đề xuất báo cáo đồng thời tỷ lệ thành công, tỷ lệ đổi kết quả và số trường hợp thay đổi theo từng chiều. Một biến thể giúp robot hoàn thành thêm một số tình huống vẫn có thể làm mất những kết quả đúng trước đó.
+
+\subsection{Giới hạn diễn giải}
+Mỗi nhiệm vụ chỉ có năm trạng thái đầy đủ. Một lượt thành công làm tỷ lệ của một ô trong Hình~\ref{fig:smol-task-matrix} thay đổi 20 điểm phần trăm. Bảy mức giảm sáng tạo nhiều cơ hội quan sát thay đổi hơn hai góc nhìn hoặc hai cách diễn đạt. Do đó, không thể xếp hạng độ nhạy giữa ba nhóm chỉ bằng số trường hợp đổi kết quả ít nhất một lần.
+
+Mỗi trạng thái chỉ dùng một hạt giống. Nhóm chưa đo tần suất đổi kết quả khi lặp lại cấu hình gốc trên toàn bộ mẫu. Vì vậy, chưa thể tách hoàn toàn tác động của đầu vào khỏi biến thiên giữa các lượt chạy. Phép nhân RGB cũng không tái tạo bóng đổ, nhiễu cảm biến hoặc cân bằng trắng của camera thật. Phần mở rộng chỉ đánh giá SmolVLA và không cho phép xếp hạng hai mô hình trên mười nhiệm vụ.
 
 \subsection{Hướng phát triển}
-\begin{itemize}
-  \item Chạy lặp mỗi điều kiện với cùng mã và môi trường (gồm lần chạy A/A ở $\alpha=1{,}0$), ưu tiên trạng thái 1--3, để ước lượng tỷ lệ kết quả tự lật.
-  \item Tăng cỡ mẫu lên 50 trạng thái và 10 task của LIBERO-Spatial để thu hẹp confidence interval.
-  \item Quét nhiều mức sáng ($\alpha \in \{1{,}0;\,0{,}7;\,0{,}5;\,0{,}3\}$) để tìm ngưỡng bắt đầu suy giảm.
-  \item Thay can thiệp hậu kỳ bằng thay đổi light source trong MuJoCo, và thêm sensor noise.
-  \item Chạy OpenVLA ở bf16 trên GPU có đủ bộ nhớ để tách ảnh hưởng của quantization.
-  \item Gán nhãn loại lỗi cho từng video thất bại.
-\end{itemize}
-
-\subsection{Mở rộng với VLA tiền huấn luyện}
-Mã nguồn tách phần policy khỏi giao thức đánh giá: chỉ cần viết hàm preprocessing ảnh, hàm gọi mô hình và hàm postprocessing action. Checkpoint OpenVLA nhận qua biến môi trường \texttt{OPENVLA\_MODEL}, nên một checkpoint OpenVLA fine-tune khác có thể đánh giá bằng cùng lệnh và cùng tập trạng thái. Các VLA khác như OpenVLA-OFT~\cite{kim2025oft} hay $\pi_0$~\cite{black2024pi0} có thể thêm theo cùng cách nếu có checkpoint fine-tune cho LIBERO.
+Nhóm ưu tiên lặp lại cấu hình gốc để ước lượng biến thiên tự nhiên, sau đó chạy các biến thể với nhiều hạt giống trên trạng thái mới. Thử nghiệm tiếp theo cần thay đổi nguồn sáng trong MuJoCo và phân loại lỗi ở các giai đoạn tiếp cận, gắp, di chuyển và thả bát. Có thể mở rộng cùng giao thức sang OpenVLA-OFT~\cite{kim2025oft} và $\pi_0$~\cite{black2024pi0} khi có bộ trọng số phù hợp.
