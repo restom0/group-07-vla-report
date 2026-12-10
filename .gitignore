@@ -12,3 +12,5 @@
 *.lot
 *.synctex.gz
 main.pdf
+
+SmolVLA/*

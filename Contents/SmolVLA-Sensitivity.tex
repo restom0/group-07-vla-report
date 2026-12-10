@@ -1,0 +1,65 @@
+\subsection{Độ nhạy của SmolVLA trên mười nhiệm vụ}
+\label{sec:smolvla-sensitivity}
+\textbf{Kết quả của SmolVLA thay đổi ở 38/50 trường hợp khi nhóm thay đổi ít nhất một yếu tố đầu vào.} Trong 30 trường hợp thành công ở cấu hình gốc, 25 trường hợp thất bại ở ít nhất một biến thể. Trong 20 trường hợp thất bại ở cấu hình gốc, 13 trường hợp thành công ở ít nhất một biến thể. Chỉ 12 trường hợp giữ nguyên kết quả trên cả 12 cấu hình, gồm 5 trường hợp luôn thành công và 7 trường hợp luôn thất bại.
+
+\paragraph{Độ sáng.}
+Khi chỉ xét bảy mức giảm sáng, 30/50 trường hợp đổi kết quả ít nhất một lần. Trong đó, 19 trường hợp chuyển từ thành công sang thất bại và 11 trường hợp chuyển theo chiều ngược lại. Tỷ lệ thành công không giảm đều khi ảnh tối dần (Hình~\ref{fig:smol-sensitivity}A).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.93\linewidth]{Images/SmolVLA/sensitivity.png}
+\caption{Độ nhạy của SmolVLA trên cùng 50 trường hợp. (A) Đường đứt nét biểu thị tỷ lệ thành công ở ảnh gốc. (B) Phần bên trái đếm số trường hợp chuyển sang thất bại và phần bên phải đếm số trường hợp chuyển sang thành công.}
+\label{fig:smol-sensitivity}
+\end{figure}
+
+\clearpage
+\subsubsection{Thay đổi ở từng trạng thái và thay đổi ròng}
+Ở mức sáng $0{,}7$, bốn trường hợp chuyển sang thành công và ba trường hợp chuyển sang thất bại. Như vậy, 14\% số trường hợp đổi kết quả, dù tỷ lệ thành công chỉ tăng từ 60\% lên 62\%. Hai chiều thay đổi gần như bù trừ nhau. Kết quả này giải thích vì sao chỉ so sánh tỷ lệ chung có thể đánh giá thấp độ nhạy của mô hình.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Đối chiếu từng biến thể với cấu hình gốc trên 50 trường hợp. Cột $1\to0$ đếm số lần chuyển từ thành công sang thất bại, cột $0\to1$ đếm chiều ngược lại. $F$ là tỷ lệ đổi kết quả và $\Delta$ là chênh lệch ròng tính bằng điểm phần trăm.}
+\label{tab:smol-changes}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Cấu hình & Thành công & $1\to0$ & $0\to1$ & $F$ (\%) & $\Delta$\\
+\midrule
+Gốc & 30/50 & --- & --- & --- & ---\\
+\midrule
+$\alpha=0{,9}$ & 28/50 & 4 & 2 & 12 & $-4$ \\
+$\alpha=0{,8}$ & 29/50 & 3 & 2 & 10 & $-2$ \\
+$\alpha=0{,7}$ & 31/50 & 3 & 4 & 14 & $+2$ \\
+$\alpha=0{,6}$ & 31/50 & 5 & 6 & 22 & $+2$ \\
+$\alpha=0{,5}$ & 34/50 & 5 & 9 & 28 & $+8$ \\
+$\alpha=0{,4}$ & 33/50 & 4 & 7 & 22 & $+6$ \\
+$\alpha=0{,3}$ & 23/50 & 13 & 6 & 38 & $-14$ \\
+\midrule
+\emph{grasp} & 29/50 & 5 & 4 & 18 & $-2$ \\
+\emph{put it} & 27/50 & 8 & 5 & 26 & $-6$ \\
+\midrule
+Trái $15^\circ$ & 27/50 & 10 & 7 & 34 & $-6$ \\
+Phải $15^\circ$ & 29/50 & 7 & 6 & 26 & $-2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mức $0{,}3$ có nhiều trường hợp đổi kết quả nhất trong 11 biến thể. Có 13/30 trường hợp thành công ban đầu chuyển sang thất bại và 6/20 trường hợp thất bại ban đầu được cải thiện. Tỷ lệ thành công giảm 14 điểm phần trăm, từ 60\% xuống 46\%. Ở mức $0{,}5$, chín trường hợp được cải thiện và năm trường hợp chuyển sang thất bại. Đây là mức có tỷ lệ thành công quan sát được cao nhất (68\%), nhưng chưa đủ cơ sở để chọn làm mức tối ưu.
+
+\paragraph{Chỉ dẫn và góc nhìn.}
+Hai cách diễn đạt lại chỉ dẫn làm đổi kết quả ở 18/50 trường hợp khác nhau, gồm 11 trường hợp chuyển sang thất bại và 7 trường hợp chuyển sang thành công. Với hai góc nhìn mới, các con số tương ứng là 24/50, 14 và 10. Chẳng hạn, thay \emph{place it} bằng \emph{put it} và dịch camera sang trái đều đạt 27/50, nhưng số trường hợp đổi kết quả lần lượt là 13 và 17 (Bảng~\ref{tab:smol-changes}).
+
+\clearpage
+\subsubsection{Sự khác biệt giữa các nhiệm vụ}
+Ở mức sáng $0{,}3$, số lần thành công tăng từ 3 lên 5 khi bát nằm giữa đĩa và chén (nhiệm vụ~0), nhưng giảm từ 4 xuống 1 khi bát nằm trên bếp (nhiệm vụ~7). Cùng một phép biến đổi ảnh có thể đi kèm với hai chiều thay đổi khác nhau tùy bố cục ban đầu (Hình~\ref{fig:smol-task-matrix}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Images/SmolVLA/task_matrix.png}
+\caption{Số lần thành công trong năm trạng thái của từng nhiệm vụ. Cột Gốc dùng ảnh và chỉ dẫn ban đầu. Bảy cột bên trái thay đổi độ sáng. Bốn cột bên phải thay một cụm từ hoặc đổi góc camera ngoài. Màu đậm hơn biểu thị nhiều lượt thành công hơn.}
+\label{fig:smol-task-matrix}
+\end{figure}
+
+Khi bát nằm giữa bàn (nhiệm vụ~2), SmolVLA thành công ở 58/60 lượt. Khi bát nằm trên chén (nhiệm vụ~5), robot chỉ thành công một lần ở mức $0{,}5$. Một chuỗi thất bại ổn định cũng tạo ra tỷ lệ đổi kết quả thấp. Vì vậy, cần đọc tỷ lệ đổi kết quả cùng với mức thành công ban đầu của từng nhiệm vụ.
+
+\paragraph{Kết luận cho RQ4.}
+Cả ba nhóm biến đổi đều đi kèm với thay đổi kết quả theo hai chiều. Trong 11 đối chiếu, mức $0{,}3$ có giá trị $p$ nhỏ nhất trước hiệu chỉnh ($0{,}167$). Không đối chiếu nào đạt ngưỡng 5\% sau hiệu chỉnh Holm. Dữ liệu cho thấy độ nhạy ở từng trường hợp, nhưng chưa xác định được xu hướng tăng hoặc giảm có tính hệ thống trên toàn bộ quần thể trạng thái.

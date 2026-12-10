@@ -1,47 +1,48 @@
 \section{Thiết kế thực nghiệm}
 \label{sec:design}
+\subsection{Cấu hình đối chứng và phạm vi so sánh}
+Mỗi mô hình dùng chính kết quả của mình với ảnh gốc, chỉ dẫn gốc và góc camera mặc định làm đối chứng. Trước mỗi lượt, nhóm khôi phục cùng trạng thái vật lý và đặt lại hạt giống. Mỗi biến thể chỉ thay đổi một yếu tố đầu vào. Thiết kế ghép cặp (paired design) cho phép xác định những trường hợp đổi kết quả ngay cả khi tỷ lệ thành công chung ít thay đổi.
 
-\subsection{Baseline}
-Baseline của mỗi policy là chính policy đó với ảnh gốc ($\alpha=1{,}0$) trên cùng initial state. Paired design loại bỏ biến thiên do độ khó khác nhau giữa các trạng thái: mỗi trạng thái đóng vai trò đối chứng của chính nó. So sánh giữa hai policy chỉ mang tính mô tả, vì hai policy khác nhau đồng thời về kích thước, số camera, biểu diễn hành động, phần cứng chạy và cách quantization (Mục~\ref{subsec:runtime}).
-
-\subsection{Can thiệp tại thời điểm kiểm tra}
-Can thiệp duy nhất là hệ số độ sáng $\alpha=0{,}7$ theo công thức~\eqref{eq:brightness}, áp dụng cho mọi camera mà policy nhận, ở mọi bước của episode. Mức 0{,}7 đủ để thay đổi rõ phân phối cường độ (giá trị lớn nhất giảm khoảng 30\%) nhưng cảnh vẫn nhận ra dễ dàng bằng mắt (Hình~\ref{fig:scene}).
-
-\subsection{Các tổ hợp chính sách và điều kiện}
-Bảng~\ref{tab:design} cho ma trận thí nghiệm.
 \begin{table}[htbp]
-\centering
-\caption{Ma trận thí nghiệm. Mỗi ô là 10 episode (trạng thái 0--9).}
+\centering\small
+\caption{Phạm vi của hai thí nghiệm. Mỗi hàng dùng cùng một tập trạng thái cho mọi cấu hình trong hàng đó.}
 \label{tab:design}
-\begin{tabular}{lcc}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
-Policy & $\alpha=1{,}0$ & $\alpha=0{,}7$ \\
+Thí nghiệm & Mô hình & Trường hợp & Cấu hình & Lượt phân tích\\
 \midrule
-SmolVLA & 10 & 10 \\
-OpenVLA & 10 & 10 \\
+Đối chiếu & SmolVLA & 10 & 2 & 20\\
+Đối chiếu & OpenVLA & 10 & 2 & 20\\
+Mở rộng & SmolVLA & 50 & 12 & 600\\
 \bottomrule
 \end{tabular}
 \end{table}
-Thứ tự chạy trong mỗi trạng thái là $\alpha=1{,}0$ trước, $0{,}7$ sau. Vì môi trường được khôi phục hoàn toàn và trạng thái nội bộ của policy được reset trước mỗi episode, về nguyên tắc thứ tự không ảnh hưởng kết quả; nhóm chưa kiểm chứng bằng cách đảo thứ tự.
 
-\subsection{Độ đo đánh giá}
-\begin{itemize}
-  \item \textbf{Success rate} $\hat p = k/n$ với Wilson confidence interval 95\%~\cite{wilson1927probable}, phù hợp hơn khoảng Wald khi $n$ nhỏ và $\hat p$ gần 0 hoặc 1.
-  \item \textbf{Paired contingency table} gồm bốn ô: cả hai thành công, chỉ ảnh gốc thành công ($b$), chỉ ảnh tối thành công ($c$), cả hai thất bại.
-  \item \textbf{Exact McNemar test}~\cite{mcnemar1947note}: dưới null hypothesis, mỗi discordant pair có xác suất $1/2$ rơi vào $b$ hoặc $c$; giá trị $p$ hai phía là $P(\text{Bin}(b+c,\tfrac12)\text{ cực đoan bằng hoặc hơn quan sát})$. Test chỉ dùng các discordant pair, phù hợp với paired design.
-  \item \textbf{Số bước tới thành công}, chỉ tính trên episode thành công.
-  \item \textbf{Confidence interval cho paired difference} $p_{0{,}7}-p_{1{,}0}$: phương pháp 10 của Newcombe~\cite{newcombe1998improved}, ghép hai khoảng Wilson của từng tỷ lệ và hiệu chỉnh theo tương quan $\hat\varphi$ giữa hai lần chạy cùng trạng thái. Với $A$ là số cặp cùng thành công, $D$ cùng thất bại và $N$ số cặp, mã dùng $\hat\varphi=\max(AD-BC-N/2,\,0)/\sqrt{(A+B)(C+D)(A+C)(B+D)}$ khi $AD\ge BC$ ($\hat\varphi=(AD-BC)/\sqrt{\cdot}$ khi $AD<BC$), và $\hat\varphi=0$ khi mẫu số bằng 0.
-  \item \textbf{Chi phí}: wall-clock time của episode, wall-clock time trung bình mỗi bước (gồm inference, mô phỏng, xử lý ảnh và ghi video), bộ nhớ CUDA đỉnh do PyTorch cấp phát.
-\end{itemize}
+\subsection{Các yếu tố đầu vào}
+\paragraph{Độ sáng.}
+Trong thí nghiệm đối chiếu, nhóm chạy ảnh gốc trước rồi giảm cường độ xuống 70\%. Trong thí nghiệm mở rộng, nhóm xét tám hệ số từ $0{,}3$ đến $1{,}0$ với bước $0{,}1$, bao gồm cấu hình gốc. Nhóm áp dụng công thức~\eqref{eq:brightness} cho cả hai camera của SmolVLA ở mọi bước. Thứ tự các cấu hình cố định, chưa được kiểm tra bằng cách đảo thứ tự.
 
-\subsection{Cỡ mẫu và statistical power}
+\paragraph{Chỉ dẫn.}
+Nhóm lần lượt thay \emph{pick up} bằng \emph{grasp} và \emph{place it} bằng \emph{put it}. Mỗi phiên bản chỉ thay một cụm từ. Mô tả chiếc bát, quan hệ không gian, đích đặt và góc nhìn giữ nguyên. Cả hai biến thể dùng ảnh gốc.
+
+\paragraph{Góc nhìn.}
+Nhóm dịch camera ngoài theo cung tròn sang trái hoặc sang phải $15^\circ$ quanh trục thẳng đứng đi qua một điểm cách camera 0,8~m theo hướng nhìn ban đầu. Camera tiếp tục hướng về điểm này trong suốt lượt chạy. Mô hình nhận ảnh từ vị trí mới ngay từ quan sát đầu tiên. Vị trí gắn camera cổ tay không đổi, nhưng ảnh từ camera này có thể thay đổi khi tay máy di chuyển theo quỹ đạo khác. Nhóm giữ nguyên chỉ dẫn và cường độ RGB.
+
+\clearpage
+\subsection{Đo thay đổi theo cả hai chiều}
 \label{subsec:power}
-Với $n=10$ cặp, McNemar chính xác hai phía chỉ đạt $p<0{,}05$ trong hai trường hợp: $\min(b,c)=0$ và $\max(b,c)\ge6$ (ví dụ $(b,c)=(0,6)$ cho $p=2\cdot0{,}5^6\approx0{,}031$), hoặc $\min(b,c)=1$ và $\max(b,c)\ge8$ ($(1,8)$ cho $p\approx0{,}039$). Vì vậy thí nghiệm chỉ phát hiện được hiệu ứng rất lớn; kết quả ``không có ý nghĩa thống kê'' ở đây \emph{không} có nghĩa là độ sáng không ảnh hưởng.
+Gọi $Y_{i0}$ và $Y_{ik}$ là kết quả của trường hợp $i$ ở cấu hình gốc và biến thể $k$, với 1 là thành công và 0 là thất bại. Tỷ lệ thành công là $\hat p_k=\sum_iY_{ik}/n$. Đặt $b_k$ là số trường hợp chuyển từ thành công sang thất bại và $c_k$ là số trường hợp chuyển từ thất bại sang thành công. Nhóm báo cáo hai đại lượng bổ sung cho nhau.
+\begin{align}
+ F_k &= 100\,\frac{b_k+c_k}{n} &&\text{(tỷ lệ đổi kết quả, \%)},\label{eq:flip}\\
+ \Delta_k &= 100\,\frac{c_k-b_k}{n} &&\text{(chênh lệch ròng, điểm phần trăm)}.\label{eq:net}
+\end{align}
+$F_k$ cho biết mức độ thay đổi ở từng trường hợp. $\Delta_k$ cho biết chiều và độ lớn của thay đổi ở cấp độ toàn mẫu. Khi tổng hợp một nhóm biến thể, nhóm đếm mỗi trường hợp đổi kết quả ít nhất một lần đúng một lần, kể cả khi nhiều biến thể cùng làm thay đổi kết quả.
 
-\subsection{Phạm vi đo thời gian và môi trường chạy}
+\subsection{Độ bất định thống kê}
+Nhóm dùng kiểm định McNemar chính xác hai phía~\cite{mcnemar1947note,exacttest} để đánh giá sự bất cân xứng giữa hai chiều thay đổi. Theo giả thuyết không, với $m=b_k+c_k$ cặp khác kết quả, số cặp theo một chiều tuân theo phân phối nhị thức $\mathrm{Bin}(m,1/2)$. Kiểm định này xét sự cân bằng giữa hai chiều, không kiểm tra liệu có bất kỳ trường hợp nào đổi kết quả hay không.
+
+Trong thí nghiệm đối chiếu, nhóm báo cáo khoảng tin cậy Wilson 95\% cho từng tỷ lệ~\cite{wilson1927probable} và khoảng tin cậy Newcombe cho hiệu hai tỷ lệ ghép cặp~\cite{newcombe1998improved}. Trong thí nghiệm mở rộng, nhóm hiệu chỉnh Holm~\cite{holm1979} ở mức 5\% cho 11 đối chiếu với cấu hình gốc. Do các trạng thái cùng nhiệm vụ có thể phụ thuộc nhau, nhóm xem các kiểm định này là phân tích thăm dò.
+
+\subsection{Thời gian xử lý và bộ nhớ}
 \label{subsec:runtime}
-\begin{itemize}
-  \item \textbf{SmolVLA:} lần chạy đầu trên Kaggle Notebook (Python 3.13, LeRobot 0.4.4, ngày 29/11/2026, notebook \texttt{kaggle-smolvla/vla-notebook.ipynb}) chỉ lưu lại kết quả thành công/thất bại. Nhóm chạy lại trên Google Colab ngày 10/12/2026 bằng notebook \texttt{colab-smolvla/smolvla\_colab\_drive.ipynb} (cùng mã \texttt{vla\_experiment}, GPU Tesla~T4, Python 3.13, \texttt{torch}~2.10.0, không quantization), kết quả được chép vào Google Drive sau mỗi trạng thái. Notebook nạp lại policy cho mỗi trạng thái; thời gian từng episode không tính thời gian nạp. Tổng thời gian 20 episode là 1261~giây.
-  \item \textbf{OpenVLA:} Kaggle Notebook, GPU NVIDIA Tesla T4 (khoảng 15~GiB khả dụng), Python~3.11 trong môi trường ảo riêng, trọng số quantization 4-bit bằng \texttt{bitsandbytes}~\cite{dettmers2023qlora}, phép tính fp16 vì T4 không hỗ trợ bf16. Lần chạy thí điểm cho trạng thái~0 chạy trước, sau đó mở rộng lên trạng thái 1--9 trong cùng thư mục kết quả; tổng 20 episode mất 3322~giây. Mọi episode dùng horizon 280 bước theo giao thức LeRobot để hai policy dùng chung; mã đánh giá của OpenVLA dùng 220 bước cho LIBERO-Spatial~\cite{openvla_libero_eval}. Khác biệt này không đổi kết quả: mọi episode thành công kết thúc trước bước 120, nên đều thành công nếu cắt ở 220 bước, và episode thất bại vẫn thất bại. Kim và cộng sự báo cáo quantization 4-bit cho success rate tương đương bf16 trên tập BridgeData~V2~\cite{walke2023bridgedata} của họ~\cite{kim2024openvla}; nhóm không tự kiểm chứng điều này trên LIBERO.
-\end{itemize}
-Thời gian episode gồm cả render mô phỏng, ghi video và inference; thời gian tải mô hình không tính. Vì hai policy chạy trên phần cứng khác nhau, so sánh thời gian chỉ mang tính tham khảo.
+Để trả lời RQ3, nhóm dùng lần chạy lại SmolVLA trên Colab và lần chạy OpenVLA trên Kaggle, cùng loại GPU Tesla~T4. OpenVLA sử dụng trọng số lượng tử hóa 4~bit và tính toán FP16. SmolVLA không lượng tử hóa. Thời gian mỗi bước bằng tổng thời gian thực tế chia tổng số bước, gồm xử lý ảnh, suy luận, mô phỏng và ghi video, không tính thời gian nạp mô hình. Bộ nhớ đỉnh là lượng bộ nhớ CUDA lớn nhất do PyTorch cấp phát.
