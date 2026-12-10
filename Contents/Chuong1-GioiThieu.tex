@@ -1,30 +1,19 @@
 \section{Giới thiệu và định nghĩa bài toán}
 \label{sec:intro}
-
 \subsection{Động cơ nghiên cứu}
-Mô hình Vision--Language--Action (VLA) nhận ảnh camera và câu lệnh ngôn ngữ, rồi sinh trực tiếp hành động điều khiển robot~\cite{brohan2023rt2,kim2024openvla}. Khi triển khai ngoài phòng thí nghiệm, điều kiện chiếu sáng thường khác với dữ liệu huấn luyện: đèn yếu, camera phơi sáng thấp hoặc bóng đổ. Một policy chỉ đúng trong điều kiện ánh sáng lúc thu dữ liệu sẽ khó dùng thực tế. Các benchmark VLA phổ biến như LIBERO~\cite{liu2023libero} chủ yếu báo cáo success rate trong điều kiện render chuẩn, ít báo cáo khi ảnh đầu vào bị thay đổi độ sáng.
+Mô hình thị giác -- ngôn ngữ -- hành động (Vision--Language--Action, VLA) nhận ảnh và chỉ dẫn bằng ngôn ngữ tự nhiên để sinh hành động điều khiển robot~\cite{brohan2023rt2,kim2024openvla}. Trong cùng một nhiệm vụ, người dùng có thể diễn đạt lại yêu cầu, camera có thể dịch chuyển hoặc ảnh có thể tối đi. Các thay đổi này làm biến đổi thông tin mô hình nhận được dù mục tiêu vật lý vẫn giữ nguyên.
 
-Báo cáo này đặt câu hỏi hẹp và kiểm chứng được: \emph{khi giảm đều cường độ điểm ảnh camera còn 70\%, tỷ lệ hoàn thành task của hai VLA đã fine-tune trên LIBERO-Spatial thay đổi thế nào?} Hai mô hình được chọn đại diện cho hai đầu của phổ kích thước: SmolVLA ($\approx$0{,}45 tỷ tham số, sinh action chunk bằng flow matching)~\cite{shukor2025smolvla} và OpenVLA (7 tỷ tham số, action token rời rạc, autoregressive decoding)~\cite{kim2024openvla}.
+Hai cấu hình có thể đạt cùng tỷ lệ thành công nhưng thất bại ở những trạng thái khác nhau. Vì vậy, nhóm so sánh từng cặp lượt chạy có cùng trạng thái ban đầu. Thí nghiệm thứ nhất đối chiếu SmolVLA~\cite{shukor2025smolvla} và OpenVLA ở hai mức sáng. Thí nghiệm thứ hai khảo sát riêng SmolVLA trên nhiều mức sáng, cách diễn đạt và góc nhìn.
 
-\subsection{Đầu vào, đầu ra, môi trường và điều kiện thành công}
-\begin{itemize}
-  \item \textbf{Môi trường:} mô phỏng LIBERO (MuJoCo/robosuite), bộ LIBERO-Spatial, task số 0 với câu lệnh \emph{``pick up the black bowl between the plate and the ramekin and place it on the plate''}. Bộ task cung cấp 50 initial state lưu sẵn cho task này.
-  \item \textbf{Đầu vào policy:} ảnh RGB $256\times256$ từ third-person camera (agentview) và wrist camera, câu lệnh, cùng robot state 8 chiều (vị trí, hướng dạng trục--góc của end-effector và vị trí 2 ngón gripper). SmolVLA dùng cả hai camera và trạng thái; OpenVLA chỉ dùng third-person camera, đúng với cấu hình huấn luyện gốc~\cite{kim2024openvla}.
-  \item \textbf{Đầu ra:} vector 7 chiều gồm 6 thành phần dịch chuyển/xoay end-effector và 1 lệnh gripper.
-  \item \textbf{Điều kiện thành công:} hàm \texttt{check\_success()} của LIBERO trả về đúng trong tối đa 280 bước điều khiển (14 giây ở 20~Hz). Episode dừng ngay khi thành công.
-\end{itemize}
+\subsection{Bài toán thao tác trong mô phỏng}
+Robot phải gắp đúng chiếc bát đen được mô tả trong chỉ dẫn và đặt lên đĩa. Bộ nhiệm vụ LIBERO-Spatial~\cite{liu2023libero} thay đổi vị trí của bát so với các vật thể xung quanh. Ở nhiệm vụ~0, chỉ dẫn là \emph{“pick up the black bowl between the plate and the ramekin and place it on the plate”}. Robot cần chọn chiếc bát nằm giữa đĩa và chén nhỏ.
+
+Mỗi lượt chạy (episode) kết thúc khi robot đạt mục tiêu, môi trường báo dừng hoặc robot đã thực hiện 280 bước điều khiển. Nhóm ghi nhận thành công khi hàm \texttt{check\_success()} của LIBERO xác nhận mục tiêu. Điều kiện đích của mỗi nhiệm vụ được giữ cố định trên mọi cấu hình.
 
 \subsection{Câu hỏi nghiên cứu}
-\begin{enumerate}
-  \item[\textbf{RQ1.}] Giảm độ sáng ảnh đầu vào xuống hệ số 0{,}7 có làm thay đổi success rate của từng policy trên cùng tập initial state không?
-  \item[\textbf{RQ2.}] Hai policy có kích thước, cách biểu diễn hành động và số camera khác nhau phản ứng với cùng can thiệp này có khác nhau không?
-  \item[\textbf{RQ3.}] Chi phí inference (thời gian mỗi bước, bộ nhớ GPU) của hai policy chênh lệch bao nhiêu khi chạy trên GPU phổ thông?
+\begin{enumerate}[label=\textbf{RQ\arabic*.},leftmargin=3.6em]
+\item Khi giữ lại 70\% cường độ RGB, tỷ lệ thành công của từng mô hình thay đổi bao nhiêu trên cùng mười trạng thái của nhiệm vụ~0?
+\item Những trạng thái nào chuyển từ thành công sang thất bại hoặc ngược lại ở mỗi mô hình?
+\item Thời gian xử lý mỗi bước và mức sử dụng bộ nhớ GPU của hai cấu hình triển khai khác nhau như thế nào?
+\item Trên mười nhiệm vụ, kết quả của SmolVLA thay đổi ra sao theo độ sáng ảnh, cách diễn đạt chỉ dẫn và góc nhìn của camera ngoài?
 \end{enumerate}
-
-\subsection{Phạm vi và đóng góp}
-Nghiên cứu là một \emph{paired experiment quy mô nhỏ}: 1 task, 10 initial state, 2 mức độ sáng, 2 policy (tổng 40 episode). Kết quả không đủ để kết luận về độ bền vững chung của VLA; nó cung cấp bằng chứng có kiểm soát và quy trình tái lập để mở rộng. Đóng góp cụ thể:
-\begin{itemize}
-  \item Bộ mã nguồn paired evaluation: hai điều kiện độ sáng dùng chung trạng thái mô phỏng, seed, checkpoint và horizon; chỉ khác hệ số nhân điểm ảnh.
-  \item Mở rộng quy trình từ SmolVLA sang OpenVLA, dùng đúng các bước preprocessing TensorFlow trong mã đánh giá LIBERO của OpenVLA và ghim revision checkpoint.
-  \item Kết quả định lượng kèm Wilson confidence interval, exact McNemar test và Newcombe confidence interval cho paired difference, cùng phân tích từng initial state và chi phí inference.
-\end{itemize}

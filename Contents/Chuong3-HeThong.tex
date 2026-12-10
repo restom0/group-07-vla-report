@@ -1,55 +1,55 @@
 \section{Hệ thống đánh giá}
 \label{sec:system}
+\subsection{Môi trường và trạng thái ban đầu}
+Nhóm dùng môi trường \texttt{OffScreenRenderEnv} của LIBERO~\cite{liberoenv}, xây dựng trên robosuite~\cite{zhu2020robosuite}, để kết xuất ảnh RGB $256\times256$ điểm ảnh từ camera ngoài và camera cổ tay. Tay máy Franka Panda nhận lệnh điều khiển trong không gian thao tác (operational space control) ở tần số 20~Hz~\cite{liberoenv}. Sáu thành phần đầu của vectơ hành động $a_t\in\mathbb{R}^7$ quy định độ dịch chuyển và góc xoay của đầu công tác. Thành phần cuối điều khiển hai ngón kẹp ($-1$ mở, $+1$ đóng).
 
-\subsection{Môi trường mô phỏng và tập hành động}
-Môi trường là \texttt{OffScreenRenderEnv} của LIBERO, render hai camera $256\times256$ bằng backend EGL. Robot là tay Franka Panda điều khiển bằng OSC (operational-space control): mỗi bước nhận vector $a\in\mathbb{R}^7$, sáu thành phần đầu là độ dời và độ xoay end-effector đã chuẩn hóa, thành phần cuối là lệnh gripper ($-1$ mở, $+1$ đóng). Môi trường được cấu hình ở tần số điều khiển 20~Hz, mặc định của robosuite~\cite{zhu2020robosuite}.
+Với nhiệm vụ $j$ và chỉ số trạng thái $s$, nhóm đặt hạt giống ngẫu nhiên (seed) bằng $123+s$, khởi tạo lại môi trường và nạp trạng thái MuJoCo đã lưu của nhiệm vụ đó. Robot giữ nguyên tư thế và mở kẹp trong mười bước để các vật thể ổn định. Các bước này nằm ngoài giới hạn 280 bước đánh giá.
 
-\subsection{Khôi phục initial state}
-Với mỗi trạng thái $s\in\{0,\dots,9\}$, hàm \texttt{restore} đặt seed của Python, NumPy và môi trường bằng $123+s$, reset môi trường, nạp vector trạng thái MuJoCo đã lưu, rồi thực hiện 10 bước ``đứng yên'' (hành động $[0,0,0,0,0,0,-1]$) để vật thể rơi ổn định. Notebook kiểm tra tính tất định: gọi \texttt{restore} hai lần cho cùng trạng thái phải cho ra ảnh hai camera giống hệt từng điểm ảnh và robot state sai khác dưới $10^{-6}$. Phép kiểm này chỉ xác nhận trạng thái mô phỏng sau \texttt{restore}, chưa kiểm tính tất định của policy, và mới chạy trên Kaggle.
-
-\subsection{Can thiệp độ sáng}
-Ảnh render được xoay $180^\circ$ để khớp hướng ảnh lúc huấn luyện, sau đó nhân với hệ số $\alpha$:
+\subsection{Biến đổi ảnh đầu vào}
+Sau khi xoay ảnh $180^\circ$ theo quy ước của mô hình, nhóm nhân cường độ từng kênh màu với hệ số $\alpha$ rồi làm tròn về số nguyên gần nhất.
 \begin{equation}
-  I'_{ijc} = \operatorname{round}\!\left(\alpha \cdot I_{ijc}\right), \qquad \alpha\in\{1{,}0;\ 0{,}7\},
-  \label{eq:brightness}
+ I'_{ijc}=\operatorname{round}(\alpha I_{ijc}),\qquad
+ I_{ijc}\in\{0,\ldots,255\},\quad 0\leq\alpha\leq 1.
+ \label{eq:brightness}
 \end{equation}
-với $I\in\{0,\dots,255\}^{H\times W\times3}$. Hàm kiểm tra $\alpha\in[0,1]$ và kiểu \texttt{uint8}, không thay đổi ảnh gốc. Với $\alpha=0{,}7$, điểm ảnh 200 trở thành 140; giá trị lớn nhất của third-person camera ở trạng thái 0 giảm từ 248 xuống 174 (Hình~\ref{fig:scene}). Can thiệp được áp dụng \emph{chỉ ở đầu vào policy}; mô phỏng vật lý và điều kiện thành công không đổi.
+Ở mức $\alpha=0{,}7$, giá trị 200 trở thành 140. Nguồn sáng trong MuJoCo và điều kiện thành công giữ nguyên. Hình~\ref{fig:scene} minh họa phép biến đổi trên hai luồng ảnh.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.62\linewidth]{Images/scene_preview_cell5.png}
-  \caption{Initial state 0. Hàng trên: third-person camera (nhãn \texttt{camera1}); hàng dưới: wrist camera (\texttt{camera2}). Cột trái: ảnh gốc; cột phải: $\alpha=0{,}7$ (nhãn trong ảnh ghi \texttt{brightness 0.7}).}
+  \includegraphics[width=0.53\linewidth]{Images/scene_preview_cell5.png}
+  \caption{Nhiệm vụ 0, trạng thái 0. Hàng trên là ảnh từ camera ngoài, hàng dưới là ảnh từ camera cổ tay. Cột trái giữ ảnh gốc, cột phải nhân các giá trị RGB với $0{,}7$.}
   \label{fig:scene}
 \end{figure}
+\clearpage
+\subsection{Xử lý đầu vào và hành động của SmolVLA}
+SmolVLA nhận hai ảnh đã chuẩn hóa về $[0,1]$, chỉ dẫn và vectơ trạng thái robot tám chiều gồm vị trí, hướng biểu diễn theo trục và góc của đầu công tác cùng vị trí hai ngón kẹp. LeRobot~\cite{cadene2024lerobot} xử lý đầu vào và chuyển đầu ra về thang đo của môi trường. Mô hình dự đoán một chuỗi hành động (action chunk). Hàm \texttt{select\_action} lấy từng hành động từ hàng đợi và yêu cầu dự đoán mới khi hàng đợi rỗng. Nhóm xóa hàng đợi trước mỗi lượt chạy.
 
-\subsection{Adapter cho SmolVLA}
-Mỗi bước, hai ảnh đã giảm sáng được chuẩn hóa về $[0,1]$, ghép với robot state 8 chiều và câu lệnh thành batch; preprocessor và postprocessor của LeRobot~0.4.4~\cite{cadene2024lerobot} chuẩn hóa và giải chuẩn hóa hành động. SmolVLA dự đoán một chunk và đưa vào queue; \texttt{select\_action} trả từng hành động trong queue và chỉ gọi lại mô hình khi queue rỗng. Queue được reset ở đầu mỗi episode.
-
-\subsection{Adapter cho OpenVLA}
-Adapter thực hiện các bước preprocessing trong mã đánh giá LIBERO của OpenVLA~\cite{kim2024openvla}, gọi đúng các phép biến đổi TensorFlow của mã gốc (\texttt{encode\_jpeg}, resize \texttt{lanczos3}, \texttt{crop\_and\_resize}):
+\subsection{Xử lý đầu vào và hành động của OpenVLA}
+OpenVLA chỉ nhận ảnh từ camera ngoài và chỉ dẫn. Nhóm dựa trên mã đánh giá LIBERO của OpenVLA~\cite{openvla_libero_eval,openvlaprep} và bổ sung phép điều chỉnh độ sáng trước khi mã hóa ảnh.
 \begin{enumerate}
-  \item Lấy ảnh third-person camera, xoay $180^\circ$, áp dụng công thức~\eqref{eq:brightness}.
-  \item Encode rồi decode JPEG (chất lượng 95) để khớp nén ảnh trong dữ liệu RLDS, đổi kích thước về $224\times224$ bằng Lanczos.
-  \item Cắt tâm vùng có diện tích 90\% rồi đổi lại về $224\times224$, vì checkpoint được huấn luyện với cắt ngẫu nhiên.
-  \item Gọi \texttt{predict\_action} với \texttt{unnorm\_key="libero\_spatial"}, greedy decoding (\texttt{do\_sample=False}), trên prompt \texttt{"In: What action should the robot take to \{lệnh\}?\textbackslash nOut:"}.
-  \item Postprocessing gripper: ánh xạ $[0,1]\to[-1,1]$, lấy dấu, rồi đảo dấu vì quy ước của OpenVLA ($+1$ là mở) ngược với LIBERO.
+\item Xoay ảnh, áp dụng công thức~\eqref{eq:brightness}, mã hóa JPEG ở mức chất lượng 95 rồi giải mã và đổi kích thước về $224\times224$ bằng bộ lọc Lanczos.
+\item Cắt vùng trung tâm chiếm 90\% diện tích và đưa ảnh về $224\times224$ để phù hợp với cách tăng cường dữ liệu khi tinh chỉnh mô hình~\cite{opencrop}.
+\item Bảo đảm chuỗi đầu vào kết thúc bằng mã 29871~\cite{prismatic}. Hàm \texttt{predict\_action} sử dụng khóa \texttt{libero\_spatial} và chọn mã có xác suất cao nhất ở mỗi bước giải mã (greedy decoding).
+\item Chuyển lệnh kẹp từ $[0,1]$ sang $[-1,1]$, lấy dấu rồi đảo dấu để khớp với quy ước đóng và mở kẹp của LIBERO.
 \end{enumerate}
-Adapter tự nối token rỗng 29871 vào cuối prompt cùng phần tử tương ứng của attention mask trước khi gọi \texttt{predict\_action}, và ghim revision của checkpoint. OpenVLA sinh một hành động mỗi lần inference, nên số lần gọi mô hình bằng số bước của episode.
 
-\subsection{Cơ chế bảo vệ và quy tắc dừng}
-Mỗi hành động phải có đúng 7 phần tử hữu hạn, nếu không chương trình dừng với lỗi. Episode kết thúc khi (i) \texttt{check\_success()} đúng, (ii) môi trường báo \texttt{done}, hoặc (iii) đạt 280 bước. Kết quả từng episode được ghi nguyên tử vào CSV (ghi tệp tạm rồi đổi tên); khóa tệp ngăn hai tiến trình ghi cùng thư mục; tệp \texttt{run.json} lưu cấu hình và phiên bản thư viện, và chương trình từ chối tiếp tục nếu cấu hình thay đổi.
+\subsection{Quy trình đánh giá một lượt chạy}
+Chương trình kiểm tra bảy giá trị của mỗi hành động và lưu kết quả sau mỗi lượt để có thể tiếp tục khi bị gián đoạn.
 
-\subsection{Luồng xử lý một episode}
-\begin{algorithm}[htbp]
-\caption{Một paired episode cho trạng thái $s$ và hệ số $\alpha$}
-\KwIn{policy $\pi$, trạng thái $s$, hệ số $\alpha$, seed $123+s$}
-$o \leftarrow$ \texttt{restore}$(s)$; reset trạng thái nội bộ của $\pi$\;
-\For{$t = 1$ \KwTo $280$}{
-  $\tilde{o} \leftarrow$ ảnh của $o$ nhân $\alpha$ (công thức~\eqref{eq:brightness})\;
-  ghi khung hình $\tilde{o}$ vào video\;
-  $a_t \leftarrow \pi(\tilde{o}, \ell)$\;
-  $o \leftarrow$ \texttt{env.step}$(a_t)$\;
-  \lIf{\texttt{check\_success()} \textbf{or} \texttt{done}}{\textbf{break}}
+\begin{algorithm}[H]
+\small\setstretch{1.05}
+\caption{Đánh giá một cấu hình trên một trạng thái đã lưu}
+\SetKwInput{DataVN}{Đầu vào}\SetKwInput{ResultVN}{Đầu ra}
+\SetKwFor{ForVN}{Với}{thực hiện}{kết thúc}
+\DataVN{Mô hình $\pi$, nhiệm vụ $j$, trạng thái $s$, chỉ dẫn $\ell$, hệ số $\alpha$, góc $\theta$}
+Khôi phục trạng thái $(j,s)$ và đặt lại bộ nhớ của $\pi$ với hạt giống $123+s$\;
+Đặt camera ngoài ở góc $\theta$ và lấy quan sát đầu tiên $o_1$\;
+\ForVN{$t=1,\ldots,280$}{
+  Áp dụng công thức~\eqref{eq:brightness} cho các ảnh trong $o_t$ và ghi hình\;
+  Lấy hành động từ $\pi$ theo quan sát đã xử lý và chỉ dẫn $\ell$\;
+  Thực hiện hành động, lấy $o_{t+1}$ và kiểm tra mục tiêu\;
+  Nếu đạt mục tiêu hoặc môi trường báo dừng, thoát vòng lặp\;
 }
-\KwOut{success, số bước $t$, thời gian, peak memory}
+Khôi phục camera ngoài về vị trí ban đầu\;
+\ResultVN{Kết quả, số bước, thời gian xử lý và mức sử dụng bộ nhớ đỉnh}
 \end{algorithm}
