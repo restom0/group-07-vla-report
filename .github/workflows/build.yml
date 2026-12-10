@@ -1,7 +1,10 @@
 name: Build PDF
 on:
   push:
+    branches: ["**"]
+    tags: ["v*"]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,7 +14,55 @@ jobs:
         with:
           root_file: main.tex
           latexmk_use_lualatex: false
+      - name: Rename PDF
+        run: cp main.pdf group-07-vla-report.pdf
       - uses: actions/upload-artifact@v4
         with:
           name: report-pdf
-          path: main.pdf
+          path: group-07-vla-report.pdf
+
+  # Every push to main: replace the rolling "latest" pre-release with the new PDF.
+  release-latest:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-latest
+      cancel-in-progress: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: report-pdf
+      - name: Publish rolling release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest group-07-vla-report.pdf \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Bản mới nhất (main @ ${GITHUB_SHA::7})" \
+            --notes "PDF build tự động từ commit $GITHUB_SHA trên main. Bản này bị thay thế ở mỗi lần push."
+
+  # Pushing a tag like v1.0: create a versioned release with the PDF attached.
+  release-tag:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: report-pdf
+      - name: Publish tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" group-07-vla-report.pdf \
+            --title "Báo cáo $GITHUB_REF_NAME" \
+            --generate-notes
