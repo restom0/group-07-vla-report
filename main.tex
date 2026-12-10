@@ -8,15 +8,21 @@
 \usepackage[lined,boxed,commentsnumbered]{algorithm2e}
 \usepackage[unicode,hidelinks]{hyperref}
 \newcommand{\course}{Những xu hướng mới trong lĩnh vực Công nghệ thông tin}
-\hypersetup{pdftitle={Độ nhạy của mô hình VLA trước thay đổi đầu vào},pdfauthor={Nhóm 07, HCMUT}}
+\hypersetup{pdftitle={Độ nhạy của mô hình VLA},pdfauthor={Nhóm 07, HCMUT}}
 \geometry{left=30mm,right=20mm,top=9mm,bottom=13mm,includeheadfoot,headheight=58pt,headsep=4mm,footskip=10mm}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\begin{tabular}{@{}c@{}}
-\includegraphics[height=8mm]{Images/hcmut.png}\\[-2pt]
-\footnotesize\sffamily\bfseries Trường Đại học Bách khoa -- ĐHQG-HCM\\[-2pt]
-\footnotesize\sffamily Khoa Khoa học và Kỹ thuật Máy tính
-\end{tabular}}
+\fancyhead[L]{
+ \begin{tabular}{rl}
+    \begin{picture}(25,15)(0,0)
+    \put(0,-8){\includegraphics[width=8mm, height=8mm]{Images/hcmut.png}}
+   \end{picture}&
+	\begin{tabular}{l}
+		\textbf{\bf \ttfamily Trường Đại học Bách khoa - ĐHQG-HCM}\\
+		\textbf{\bf \ttfamily Khoa Khoa học và Kỹ thuật Máy tính}
+	\end{tabular} 	
+ \end{tabular}
+}
 \fancyfoot[L]{\footnotesize\sffamily\course}
 \fancyfoot[R]{\footnotesize\sffamily\thepage}
 \renewcommand{\headrulewidth}{0.35pt}
@@ -62,14 +68,13 @@ KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH\par}
 \vfill
 {\large\sffamily\bfseries BÁO CÁO MINI-PROJECT\par}
 \vspace{7mm}
-{\fontsize{22}{28}\selectfont\bfseries Độ nhạy của mô hình VLA\\[2pt] khi thay đổi độ sáng, góc nhìn\\[2pt] và chỉ dẫn bằng ngôn ngữ\par}
+{\fontsize{22}{28}\selectfont\bfseries ĐỘ NHẠY CỦA MÔ HÌNH VLA\par}
 \vspace{5mm}
-{\large Thực nghiệm với SmolVLA và OpenVLA trên LIBERO-Spatial\par}
 \vspace{10mm}
 {\large\itshape\course\par}
 \vfill
 \begin{tabular}{@{}lll@{}}
-\textbf{Giảng viên hướng dẫn} & \multicolumn{2}{l}{PGS. TS. Thoại Nam}\\[5pt]
+\textbf{Giảng viên hướng dẫn} & \multicolumn{2}{l}{PGS. TS. Thoại Nam}\\
 \textbf{Thành viên} & Thái Ngọc Rạng & 2570785\\
 & Nguyễn Nhật Thanh & 2570316\\
 & Nguyễn Tất Kiên & 2311735
